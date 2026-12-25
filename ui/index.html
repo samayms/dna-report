@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DNA Report</title>
+<!-- Plain starter page. Replace with the Claude Design version (docs/ui-prompt.md). -->
+<style>
+:root{color-scheme:light dark}
+body{font:16px/1.5 system-ui,sans-serif;max-width:60rem;margin:auto;padding:1rem;overflow-wrap:anywhere}
+article{border:1px solid #8888;border-radius:8px;padding:.75rem 1rem;margin:.75rem 0}
+h3,p{margin:.25rem 0}.warn{border-left:4px solid #c60;padding-left:.6rem}
+#fake{background:#fd0;color:#000;padding:.5rem;font-weight:700;position:sticky;top:0}
+</style>
+</head>
+<body>
+<p id="fake" hidden>Fake test data</p>
+<h1>DNA Report</h1>
+<p>This is not a medical test. Nothing found does not mean no risk.</p>
+<h2>Findings</h2><div id="findings"></div>
+<h2>Checked variants</h2><div id="checked"></div>
+<h2>Sources</h2><ul id="sources"></ul>
+<script type="application/json" id="report-data">{}</script>
+<script>
+const d = JSON.parse(document.getElementById("report-data").textContent);
+const LABEL = {possible_at_risk:"▲ Possible at risk", possible_carrier:"◐ Possible carrier", unclear:"? Unclear", drug_response:"℞ Drug response", trait:"• Trait"};
+const STATUS = {found:"● Found", normal:"✓ Normal at this spot", not_read:"– Not read", not_on_chip:"∅ Not on chip", cant_interpret:"? Can't interpret"};
+const add = (parent, tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; parent.append(e); return e; };
+document.getElementById("fake").hidden = !d.is_synthetic;
+for (const f of d.findings || []) {
+  const a = add(document.getElementById("findings"), "article", "");
+  add(a, "h3", `${LABEL[f.label]}: ${f.gene || f.rsid || "Unknown"}`);
+  add(a, "p", f.condition || "No condition listed");
+  add(a, "p", f.label_reason);
+  add(a, "p", `Result ${f.genotype || "unknown"}. ${f.source}: ${f.significance || "not stated"}.` + (f.stars == null ? "" : ` Review: ${"★".repeat(f.stars)}${"☆".repeat(4 - f.stars)} (${f.stars} of 4)`));
+  add(a, "p", f.reliability_reason + (f.reliability === "low" ? " Confirm with a clinical lab test." : ""), f.reliability === "higher" ? "" : "warn");
+}
+for (const v of d.checked_variants || []) {
+  const a = add(document.getElementById("checked"), "article", "");
+  add(a, "h3", `${v.gene} ${v.name}: ${STATUS[v.status]}`);
+  add(a, "p", v.explanation);
+}
+for (const s of d.sources || []) add(document.getElementById("sources"), "li", `${s.name}: ${s.version || "unknown version"}${s.used ? "" : " (not used)"}`);
+</script>
+</body>
+</html>

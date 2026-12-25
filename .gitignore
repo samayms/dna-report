@@ -1,0 +1,14 @@
+# Personal DNA data and results: never commit
+/private/
+/reports/
+AncestryDNA*
+*.vcf
+*.vcf.gz
+# Generated or downloaded
+/data/
+/out/
+/.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+.claude/settings.local.json

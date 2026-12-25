@@ -1,0 +1,387 @@
+{
+ "build": "GRCh37",
+ "strand": "forward",
+ "variants": [
+  {
+   "rsid": "rs1800562",
+   "gene": "HFE",
+   "name": "C282Y",
+   "chromosome": "6",
+   "position": 26093141,
+   "normal": "G",
+   "risk": "A",
+   "kind": "disease",
+   "inheritance": [
+    "AR"
+   ],
+   "note": "",
+   "source": "https://www.ncbi.nlm.nih.gov/clinvar/?term=rs1800562"
+  },
+  {
+   "rsid": "rs1799945",
+   "gene": "HFE",
+   "name": "H63D",
+   "chromosome": "6",
+   "position": 26091179,
+   "normal": "C",
+   "risk": "G",
+   "kind": "association",
+   "inheritance": [
+    "AR"
+   ],
+   "note": "",
+   "source": "https://www.ncbi.nlm.nih.gov/clinvar/?term=rs1799945"
+  },
+  {
+   "rsid": "rs113993960",
+   "gene": "CFTR",
+   "name": "F508del",
+   "chromosome": "7",
+   "position": 117199644,
+   "normal": null,
+   "risk": null,
+   "kind": "indel",
+   "inheritance": [
+    "AR"
+   ],
+   "note": "",
+   "source": "https://www.ncbi.nlm.nih.gov/clinvar/?term=rs113993960"
+  },
+  {
+   "rsid": "rs334",
+   "gene": "HBB",
+   "name": "Sickle cell (HbS)",
+   "chromosome": "11",
+   "position": 5248232,
+   "normal": "T",
+   "risk": "A",
+   "kind": "disease",
+   "inheritance": [
+    "AR"
+   ],
+   "note": "",
+   "source": "https://www.ncbi.nlm.nih.gov/clinvar/?term=rs334"
+  },
+  {
+   "rsid": "rs28929474",
+   "gene": "SERPINA1",
+   "name": "Alpha-1 Z",
+   "chromosome": "14",
+   "position": 94844947,
+   "normal": "C",
+   "risk": "T",
+   "kind": "disease",
+   "inheritance": [
+    "AR"
+   ],
+   "note": "",
+   "source": "https://www.ncbi.nlm.nih.gov/clinvar/?term=rs28929474"
+  },
+  {
+   "rsid": "rs36053993",
+   "gene": "MUTYH",
+   "name": "G396D",
+   "chromosome": "1",
+   "position": 45797228,
+   "normal": "C",
+   "risk": "T",
+   "kind": "disease",
+   "inheritance": [
+    "AR"
+   ],
+   "note": "",
+   "source": "https://www.ncbi.nlm.nih.gov/clinvar/?term=rs36053993"
+  },
+  {
+   "rsid": "rs387906309",
+   "gene": "HEXA",
+   "name": "1278insTATC",
+   "chromosome": "15",
+   "position": 72638920,
+   "normal": null,
+   "risk": null,
+   "kind": "indel",
+   "inheritance": [
+    "AR"
+   ],
+   "note": "",
+   "source": "https://www.ncbi.nlm.nih.gov/clinvar/?term=rs387906309"
+  },
+  {
+   "rsid": "rs80338939",
+   "gene": "GJB2",
+   "name": "35delG",
+   "chromosome": "13",
+   "position": 20763685,
+   "normal": null,
+   "risk": null,
+   "kind": "indel",
+   "inheritance": [
+    "AR"
+   ],
+   "note": "",
+   "source": "https://www.ncbi.nlm.nih.gov/clinvar/?term=rs80338939"
+  },
+  {
+   "rsid": "rs80357906",
+   "gene": "BRCA1",
+   "name": "5382insC",
+   "chromosome": "17",
+   "position": 41209079,
+   "normal": null,
+   "risk": null,
+   "kind": "indel",
+   "inheritance": [
+    "AD"
+   ],
+   "note": "",
+   "source": "https://www.ncbi.nlm.nih.gov/clinvar/?term=rs80357906"
+  },
+  {
+   "rsid": "rs80359550",
+   "gene": "BRCA2",
+   "name": "6174delT",
+   "chromosome": "13",
+   "position": 32914437,
+   "normal": null,
+   "risk": null,
+   "kind": "indel",
+   "inheritance": [
+    "AD"
+   ],
+   "note": "",
+   "source": "https://www.ncbi.nlm.nih.gov/clinvar/?term=rs80359550"
+  },
+  {
+   "rsid": "rs5742904",
+   "gene": "APOB",
+   "name": "R3527Q",
+   "chromosome": "2",
+   "position": 21229160,
+   "normal": "C",
+   "risk": "T",
+   "kind": "disease",
+   "inheritance": [
+    "AD"
+   ],
+   "note": "",
+   "source": "https://www.ncbi.nlm.nih.gov/clinvar/?term=rs5742904"
+  },
+  {
+   "rsid": "rs34637584",
+   "gene": "LRRK2",
+   "name": "G2019S",
+   "chromosome": "12",
+   "position": 40734202,
+   "normal": "G",
+   "risk": "A",
+   "kind": "disease",
+   "inheritance": [
+    "AD"
+   ],
+   "note": "",
+   "source": "https://www.ncbi.nlm.nih.gov/clinvar/?term=rs34637584"
+  },
+  {
+   "rsid": "rs6025",
+   "gene": "F5",
+   "name": "Factor V Leiden",
+   "chromosome": "1",
+   "position": 169519049,
+   "normal": "C",
+   "risk": "T",
+   "kind": "disease",
+   "inheritance": [
+    "AD"
+   ],
+   "note": "The GRCh37 reference letter here is the risk letter.",
+   "source": "https://www.ncbi.nlm.nih.gov/clinvar/?term=rs6025"
+  },
+  {
+   "rsid": "rs1799963",
+   "gene": "F2",
+   "name": "Prothrombin G20210A",
+   "chromosome": "11",
+   "position": 46761055,
+   "normal": "G",
+   "risk": "A",
+   "kind": "disease",
+   "inheritance": [
+    "AD"
+   ],
+   "note": "",
+   "source": "https://www.ncbi.nlm.nih.gov/clinvar/?term=rs1799963"
+  },
+  {
+   "rsid": "rs1050828",
+   "gene": "G6PD",
+   "name": "V68M",
+   "chromosome": "X",
+   "position": 153764217,
+   "normal": "C",
+   "risk": "T",
+   "kind": "disease",
+   "inheritance": [
+    "XL"
+   ],
+   "note": "",
+   "source": "https://www.ncbi.nlm.nih.gov/clinvar/?term=rs1050828"
+  },
+  {
+   "rsid": "rs429358",
+   "gene": "APOE",
+   "name": "e4 marker",
+   "chromosome": "19",
+   "position": 45411941,
+   "normal": "T",
+   "risk": "C",
+   "kind": "association",
+   "inheritance": [],
+   "note": "Needs rs7412 as well to work out the APOE type.",
+   "source": "https://www.ncbi.nlm.nih.gov/clinvar/?term=rs429358"
+  },
+  {
+   "rsid": "rs7412",
+   "gene": "APOE",
+   "name": "e2 marker",
+   "chromosome": "19",
+   "position": 45412079,
+   "normal": "C",
+   "risk": "T",
+   "kind": "association",
+   "inheritance": [],
+   "note": "Needs rs429358 as well to work out the APOE type.",
+   "source": "https://www.ncbi.nlm.nih.gov/clinvar/?term=rs7412"
+  },
+  {
+   "rsid": "rs4244285",
+   "gene": "CYP2C19",
+   "name": "*2",
+   "chromosome": "10",
+   "position": 96541616,
+   "normal": "G",
+   "risk": "A",
+   "kind": "drug",
+   "inheritance": [],
+   "note": "",
+   "source": "https://www.ncbi.nlm.nih.gov/clinvar/?term=rs4244285"
+  },
+  {
+   "rsid": "rs12248560",
+   "gene": "CYP2C19",
+   "name": "*17",
+   "chromosome": "10",
+   "position": 96521657,
+   "normal": "C",
+   "risk": "T",
+   "kind": "drug",
+   "inheritance": [],
+   "note": "",
+   "source": "https://www.ncbi.nlm.nih.gov/clinvar/?term=rs12248560"
+  },
+  {
+   "rsid": "rs1799853",
+   "gene": "CYP2C9",
+   "name": "*2",
+   "chromosome": "10",
+   "position": 96702047,
+   "normal": "C",
+   "risk": "T",
+   "kind": "drug",
+   "inheritance": [],
+   "note": "",
+   "source": "https://www.ncbi.nlm.nih.gov/clinvar/?term=rs1799853"
+  },
+  {
+   "rsid": "rs1057910",
+   "gene": "CYP2C9",
+   "name": "*3",
+   "chromosome": "10",
+   "position": 96741053,
+   "normal": "A",
+   "risk": "C",
+   "kind": "drug",
+   "inheritance": [],
+   "note": "",
+   "source": "https://www.ncbi.nlm.nih.gov/clinvar/?term=rs1057910"
+  },
+  {
+   "rsid": "rs9923231",
+   "gene": "VKORC1",
+   "name": "-1639G>A",
+   "chromosome": "16",
+   "position": 31107689,
+   "normal": "C",
+   "risk": "T",
+   "kind": "drug",
+   "inheritance": [],
+   "note": "",
+   "source": "https://www.ncbi.nlm.nih.gov/clinvar/?term=rs9923231"
+  },
+  {
+   "rsid": "rs4149056",
+   "gene": "SLCO1B1",
+   "name": "*5",
+   "chromosome": "12",
+   "position": 21331549,
+   "normal": "T",
+   "risk": "C",
+   "kind": "drug",
+   "inheritance": [],
+   "note": "",
+   "source": "https://www.ncbi.nlm.nih.gov/clinvar/?term=rs4149056"
+  },
+  {
+   "rsid": "rs3918290",
+   "gene": "DPYD",
+   "name": "*2A",
+   "chromosome": "1",
+   "position": 97915614,
+   "normal": "C",
+   "risk": "T",
+   "kind": "drug",
+   "inheritance": [],
+   "note": "",
+   "source": "https://www.ncbi.nlm.nih.gov/clinvar/?term=rs3918290"
+  },
+  {
+   "rsid": "rs1142345",
+   "gene": "TPMT",
+   "name": "*3C",
+   "chromosome": "6",
+   "position": 18130918,
+   "normal": "T",
+   "risk": "C",
+   "kind": "drug",
+   "inheritance": [],
+   "note": "",
+   "source": "https://www.ncbi.nlm.nih.gov/clinvar/?term=rs1142345"
+  },
+  {
+   "rsid": "rs1800460",
+   "gene": "TPMT",
+   "name": "*3B",
+   "chromosome": "6",
+   "position": 18139228,
+   "normal": "C",
+   "risk": "T",
+   "kind": "drug",
+   "inheritance": [],
+   "note": "",
+   "source": "https://www.ncbi.nlm.nih.gov/clinvar/?term=rs1800460"
+  },
+  {
+   "rsid": "rs116855232",
+   "gene": "NUDT15",
+   "name": "R139C",
+   "chromosome": "13",
+   "position": 48619855,
+   "normal": "C",
+   "risk": "T",
+   "kind": "drug",
+   "inheritance": [],
+   "note": "",
+   "source": "https://www.ncbi.nlm.nih.gov/clinvar/?term=rs116855232"
+  }
+ ]
+}

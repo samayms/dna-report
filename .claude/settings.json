@@ -1,0 +1,13 @@
+{
+  "includeCoAuthoredBy": false,
+  "attribution": { "commit": "", "pr": "" },
+  "permissions": {
+    "ask": ["Bash(git push *)"],
+    "deny": [
+      "Read(./private/**)",
+      "Edit(./private/**)",
+      "Read(./reports/**)",
+      "Edit(./reports/**)"
+    ]
+  }
+}
