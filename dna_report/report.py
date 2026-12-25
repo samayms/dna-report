@@ -149,7 +149,7 @@ def build(allelix: dict, scan: ancestry.Scan, checked: list[dict],
                for s in allelix["sources"]]
     sources.append({"name": "ClinGen", "version": clingen_date, "used": True})
     # Allelix's own text for this one lists every position, which can be thousands.
-    short = {"di_calls_not_checked": "Insertion/deletion results at important positions could not be checked. These are unknown, not normal."}
+    short = {"di_calls_not_checked": "Insertion/deletion results at important positions could not be checked. Every one of them is unknown."}
     notices = [{"code": w["code"], "message": short.get(w["code"], w["message"]), "count": w["count"]}
                for w in allelix["report_warnings"]]
     hidden = allelix["clinvar"]
