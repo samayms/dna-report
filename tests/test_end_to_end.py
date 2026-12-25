@@ -96,3 +96,12 @@ def test_factor_v_leiden_uses_the_risk_letters_frequency(built):
 def test_one_drug_finding_per_variant(built):
     rsids = [f["rsid"] for f in built["findings"] if f["source"] == "ClinPGx"]
     assert rsids and len(rsids) == len(set(rsids))
+
+
+def test_new_sections_are_present_and_unknowns_stay_unknown(built):
+    got = {t["id"]: t["result"] for t in built["traits"]}
+    assert len(got) == 8 and got["eye_color"] == "Blue eyes unlikely" and got["red_hair"] == "Unknown"
+    # The small fake file has too few markers for either of these.
+    assert built["identical_stretches"]["status"] == "unknown" and built["identical_stretches"]["count"] is None
+    assert built["maternal_line"]["status"] == "unknown" and built["maternal_line"]["haplogroup"] is None
+    assert "counts" in built["studies"]

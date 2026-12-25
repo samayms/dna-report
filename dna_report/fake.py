@@ -38,6 +38,14 @@ ROWS: list[tuple[str, str, int, str, str]] = [
     ("rs1801131", "1", 11854476, "T", "T"),      # MTHFR
     ("rs429358", "19", 45411941, "T", "C"),      # APOE; rs7412 is left out on purpose
     ("rs4680", "22", 19951271, "G", "A"),        # COMT, helps detect the build
+    ("rs12913832", "15", 28365618, "A", "G"),    # eye color
+    ("rs17822931", "16", 48258198, "C", "C"),    # earwax
+    ("rs713598", "7", 141673345, "C", "G"),      # bitter taste, three positions
+    ("rs1726866", "7", 141672705, "A", "G"),
+    ("rs10246939", "7", 141672604, "C", "T"),
+    ("rs671", "12", 112241766, "G", "G"),        # alcohol flush
+    ("rs4988235", "2", 136608646, "A", "G"),     # lactose
+    ("rs10427255", "2", 146125523, "C", "C"),    # light sneeze; red hair markers are left out on purpose
 ]
 
 

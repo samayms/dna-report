@@ -131,3 +131,11 @@ def test_strong_results_come_before_weak_ones_with_the_same_label():
     rows = [{**DRUG, "significance": "pharmgkb_loe_3", "gene": "A"},
             {**DRUG, "significance": "pharmgkb_loe_1a", "gene": "Z", "rsid": "rs10", "position": 6}]
     assert [f["gene"] for f in build(rows)["findings"]] == ["Z", "A"]
+
+
+def test_known_chip_errors_lower_reliability():
+    findings = build([{"allele_frequency": 0.2}])["findings"]
+    report.flag_miscalls(findings, {})
+    assert (findings[0]["reliability"], findings[0]["known_chip_error"]) == ("higher", None)
+    report.flag_miscalls(findings, {"rs9": "Likely miscall in Ancestry data"})
+    assert findings[0]["reliability"] == "low" and "clinical lab test" in findings[0]["reliability_reason"]

@@ -190,6 +190,17 @@ def build(allelix: dict, scan: ancestry.Scan, checked: list[dict],
     }
 
 
+def flag_miscalls(findings: list[dict], notes: dict[str, str]) -> None:
+    """Mark findings whose exact result is a reported AncestryDNA chip error."""
+    for f in findings:
+        note = notes.get(f["rsid"])
+        f["known_chip_error"] = note
+        if note:
+            f["reliability"] = "low"
+            f["reliability_reason"] = ("SNPedia, a community site, lists this exact result as a possible AncestryDNA "
+                                       "chip error. Do not rely on it without a clinical lab test.")
+
+
 def render(template: str, report: dict) -> str:
     """Put the report in the page. Escaping stops data from becoming HTML."""
     data = json.dumps(report, ensure_ascii=True, allow_nan=False)

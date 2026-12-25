@@ -14,7 +14,7 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 
-from . import ancestry, fake, labels, report
+from . import ancestry, fake, homozygosity, labels, lineage, report, studies, traits
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "allelix"
@@ -94,12 +94,19 @@ def make_report(dna: Path, folder: Path) -> Path:
     from allelix.reports.panels import load_builtin_panel
 
     checked = ancestry.load_checked()
-    scan = ancestry.scan(dna, {v["rsid"] for v in checked})
+    scan = ancestry.scan(dna, {v["rsid"] for v in checked} | traits.needed())
     with tempfile.TemporaryDirectory(prefix="dna-report-") as tmp:
         result = run_allelix(dna, Path(tmp) / "allelix.json")
     day = datetime.fromtimestamp(CLINGEN.stat().st_mtime).strftime("%Y-%m-%d")
     data = report.build(result, scan, checked, labels.load_clingen(CLINGEN), day,
                         load_builtin_panel("acmg-sf").genes, risk_frequencies(checked))
+    report.flag_miscalls(data["findings"], studies.known_miscalls(scan.rows, DATA))
+    data |= {
+        "traits": traits.analyze(scan.calls),
+        "maternal_line": lineage.analyze(scan.rows, PHYLOTREE),
+        "identical_stretches": homozygosity.analyze(scan.rows),
+        "studies": studies.analyze(scan.rows, DATA),
+    }
     page = report.render((ROOT / "ui" / "index.html").read_text("utf-8"), data)
     folder.mkdir(parents=True, exist_ok=True, mode=0o700)
     write_private(folder / "report.json", json.dumps(data, indent=1))
