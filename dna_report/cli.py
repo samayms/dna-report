@@ -6,6 +6,7 @@ import argparse
 import json
 import os
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -58,6 +59,17 @@ def run_allelix(dna: Path, out: Path) -> dict:
     return json.loads(out.read_text("utf-8"))
 
 
+def risk_frequencies(checked: list[dict]) -> dict[str, float]:
+    """gnomAD frequency of each checked risk letter. Allelix has none where GRCh37's own letter is the risk."""
+    db = sqlite3.connect(f"file:{DATA / 'gnomad.sqlite'}?mode=ro", uri=True)
+    try:
+        rows = ((v["rsid"], db.execute("SELECT MAX(af) FROM gnomad_frequencies WHERE rsid = ? AND alt = ?",
+                                       (v["rsid"], v["risk"])).fetchone()[0]) for v in checked if v["risk"])
+        return {rsid: af for rsid, af in rows if af is not None}
+    finally:
+        db.close()
+
+
 def write_private(path: Path, text: str) -> None:
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w", encoding="utf-8") as f:
@@ -78,7 +90,7 @@ def make_report(dna: Path, folder: Path) -> Path:
         result = run_allelix(dna, Path(tmp) / "allelix.json")
     day = datetime.fromtimestamp(CLINGEN.stat().st_mtime).strftime("%Y-%m-%d")
     data = report.build(result, scan, checked, labels.load_clingen(CLINGEN), day,
-                        load_builtin_panel("acmg-sf").genes)
+                        load_builtin_panel("acmg-sf").genes, risk_frequencies(checked))
     page = report.render((ROOT / "ui" / "index.html").read_text("utf-8"), data)
     folder.mkdir(parents=True, exist_ok=True, mode=0o700)
     write_private(folder / "report.json", json.dumps(data, indent=1))

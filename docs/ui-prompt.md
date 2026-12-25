@@ -57,7 +57,7 @@ DATA (the app reads one JSON object in this shape; any field may be null)
   "findings": [ {
     "id": "rs1800562-A", "rsid": "rs1800562", "gene": "HFE",
     "chromosome": "6", "position": 26093141,
-    "condition": "Hemochromatosis type 1", "genotype": "AG", "copies": 1,
+    "condition": "Hemochromatosis type 1", "details": [], "genotype": "AG", "copies": 1,
     "inheritance": ["AR"], "label": "possible_carrier",
     "label_reason": "One copy found. This condition usually needs two.",
     "source": "ClinVar", "significance": "Pathogenic", "stars": 2,
@@ -76,7 +76,8 @@ DATA (the app reads one JSON object in this shape; any field may be null)
     "explanation": "The chip reported an insertion/deletion code we can't decode."
   } ]
 }
-reliability is "higher", "low" or "unknown". inheritance codes: AR = needs two
+details is a list of longer notes, used mostly by drug_response findings (often 10
+to 30 entries, so collapse them). reliability is "higher", "low" or "unknown". inheritance codes: AR = needs two
 copies, AD = one copy can be enough, XL = X-linked, SD = semidominant,
 MT = mitochondrial, UD = undetermined.
 

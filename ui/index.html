@@ -30,6 +30,7 @@ for (const f of d.findings || []) {
   add(a, "h3", `${LABEL[f.label]}: ${f.gene || f.rsid || "Unknown"}`);
   add(a, "p", f.condition || "No condition listed");
   add(a, "p", f.label_reason);
+  if ((f.details || []).length) { const m = add(a, "details", ""); add(m, "summary", `${f.details.length} details`); for (const t of f.details) add(m, "p", t); }
   add(a, "p", `Result ${f.genotype || "unknown"}. ${f.source}: ${f.significance || "not stated"}.` + (f.stars == null ? "" : ` Review: ${"★".repeat(f.stars)}${"☆".repeat(4 - f.stars)} (${f.stars} of 4)`));
   add(a, "p", f.reliability_reason + (f.reliability === "low" ? " Confirm with a clinical lab test." : ""), f.reliability === "higher" ? "" : "warn");
 }

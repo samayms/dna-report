@@ -67,3 +67,29 @@ def test_allelix_errors_do_not_reach_the_screen(monkeypatch, tmp_path):
     with pytest.raises(cli.Stop) as e:
         cli.run_allelix(tmp_path / "x", tmp_path / "y")
     assert "rs1" not in str(e.value)
+
+
+def test_drug_rows_for_one_variant_become_one_finding():
+    drug = {"source": "pharmgkb", "clinvar_aggregate": "", "significance": "pharmgkb_loe_1a", "condition": ""}
+    out = build([{**drug, "description": "ClinPGx: drugone \u2014 text one"},
+                 {**drug, "description": "ClinPGx: drugtwo \u2014 text two", "significance": "pharmgkb_loe_3"}])
+    [f] = out["findings"]
+    assert (f["label"], f["condition"], len(f["details"])) == ("drug_response", "drugone; drugtwo", 2)
+    assert f["significance"] == "Best evidence level: 1A"
+
+
+def test_overall_entry_that_is_not_about_disease_is_explained():
+    checked = [{"rsid": "rs9", "gene": "G", "name": "n", "chromosome": "1", "position": 5, "normal": "A",
+                "risk": "G", "kind": "disease", "inheritance": ["AD"], "note": "", "source": ""}]
+    data = {**copy.deepcopy(BASE), "annotations": [{**ROW, "clinvar_aggregate": "drug response"}]}
+    out = report.build(data, ancestry.Scan(total=1), checked, CLINGEN, "d", frozenset(), {"rs9": 0.02})
+    [f] = out["findings"]
+    assert (f["label"], f["stars"]) == ("possible_at_risk", 1)
+    assert "drug response" in f["significance"] and "Pathogenic" in f["significance"]
+    assert (f["population_frequency"], f["reliability"]) == (0.02, "higher")
+
+
+def test_unread_important_position_says_unknown():
+    out = build(high_value_no_calls=[{"rsid": "rs7", "gene": "R", "note": "n", "reason": ""}])
+    assert out["not_checked"][0]["reason"] == "no_call"
+    assert "unknown" in out["not_checked"][0]["message"].lower()

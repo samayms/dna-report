@@ -26,16 +26,33 @@ def _site(a: dict) -> tuple:
     return a["chromosome"], a["position"], a["ref"], a["alt"], a["rsid"]
 
 
+def _gene(names: str) -> str:
+    """ClinVar adds unnamed LOC regions to some genes ("HBB;LOC106099062"). Drop them."""
+    parts = [g for g in (names or "").split(";") if g]
+    return ";".join([g for g in parts if not re.fullmatch(r"LOC\d+", g)] or parts)
+
+
+def _join(names) -> str:
+    skip = {"not provided", "not specified", "see cases", ""}
+    parts = [p.strip() for n in names for p in (n or "").split(";")]
+    return "; ".join(dict.fromkeys(p for p in parts if p.lower() not in skip))
+
+
+def _drug(description: str) -> str:
+    """The medicine in "ClinPGx: warfarin \u2014 text"."""
+    return description.removeprefix("ClinPGx: ").split(" \u2014 ")[0]
+
+
 def _finding(a: dict, label: str, reason: str, significance: str, copies: int | None,
              codes: list[str], frequency: float | None, status: str | None) -> dict:
     trust, why = labels.reliability(frequency)
     rsid = a["rsid"] or None
     page = "clinvar/?term=" if a["source"] == "clinvar" else "snp/"
     return {
-        "id": "-".join(str(x) for x in (a["source"], rsid or a["position"], a["alt"], a.get("_n", 0))),
+        "id": "-".join(str(x) for x in (a["source"], rsid or a["position"], a["alt"])),
         "rsid": rsid, "gene": a["gene"] or None,
         "chromosome": a["chromosome"], "position": a["position"],
-        "condition": (a["condition"] or a["trait"] or a["description"] or None),
+        "condition": a["condition"] or None, "details": a.get("details", []),
         "genotype": a["genotype_match"] or None, "copies": copies, "inheritance": codes,
         "label": label, "label_reason": reason,
         "source": {"clinvar": "ClinVar", "pharmgkb": "ClinPGx", "gwas": "GWAS Catalog"}.get(a["source"], a["source"]),
@@ -54,7 +71,8 @@ def _copies(a: dict) -> int | None:
 
 
 def build(allelix: dict, scan: ancestry.Scan, checked: list[dict],
-          clingen: labels.Inheritance, clingen_date: str | None, acmg: frozenset[str]) -> dict:
+          clingen: labels.Inheritance, clingen_date: str | None, acmg: frozenset[str],
+          risk_frequency: dict[str, float] | None = None) -> dict:
     if str(allelix.get("schema_version")) != ALLELIX_SCHEMA:
         raise BadAllelixReport(f"Expected allelix report version {ALLELIX_SCHEMA}, got {allelix.get('schema_version')}.")
     if allelix["input"]["total_variants"] != scan.total:
@@ -67,6 +85,7 @@ def build(allelix: dict, scan: ancestry.Scan, checked: list[dict],
     clinvar: dict[tuple, list[dict]] = {}
     other: list[dict] = []
     for a in allelix["annotations"]:
+        a = {**a, "gene": _gene(a["gene"])}
         clinvar.setdefault(_site(a), []).append(a) if a["source"] == "clinvar" else other.append(a)
 
     def significance(rows: list[dict]) -> str:
@@ -86,9 +105,17 @@ def build(allelix: dict, scan: ancestry.Scan, checked: list[dict],
         rows.sort(key=lambda r: -r["magnitude"])
         a, sig = dict(rows[0]), significance(rows)
         entry = known.get((site[4], site[3]))
-        a["condition"] = "; ".join(dict.fromkeys(r["condition"] for r in rows if r["condition"]))
+        a["condition"] = _join(r["condition"] for r in rows)
         codes = (entry or {}).get("inheritance") or labels.inheritance_for(a["gene"], a["condition"], clingen)
         frequency = next((f for f in (a["allele_frequency"], a["clinvar_allele_af"]) if f is not None), None)
+        if frequency is None and entry:
+            frequency = (risk_frequency or {}).get(site[4])
+        status = a["aggregate_review_status"] or a["review_status"]
+        single = [r for r in rows if labels.is_pathogenic(r["significance"].removeprefix("clinvar_"))]
+        if harmful(site, rows) and single and not labels.is_pathogenic(sig):
+            # The overall entry is about something else, so its stars do not cover "harmful".
+            sig = f"Pathogenic in individual entries. Overall entry: {sig}"
+            status = max((r["review_status"] for r in single), key=lambda s: labels.stars(s) or 0)
         if harmful(site, rows):
             label, reason = labels.disease_label(
                 a["zygosity"], a["chromosome"], codes, in_acmg=a["gene"].upper() in acmg,
@@ -97,12 +124,22 @@ def build(allelix: dict, scan: ancestry.Scan, checked: list[dict],
             label, reason = "drug_response", "ClinVar links this variant to how a medicine works."
         else:
             label, reason = "unclear", "ClinVar does not clearly call this variant harmful."
-        findings.append(_finding(a, label, reason, sig, _copies(a), codes, frequency,
-                                 a["aggregate_review_status"] or a["review_status"]))
-    for n, a in enumerate(other):
-        drug = a["source"] == "pharmgkb"
+        findings.append(_finding(a, label, reason, sig, _copies(a), codes, frequency, status))
+    groups: dict[tuple, list[dict]] = {}
+    for a in other:
+        groups.setdefault((a["source"], *_site(a)), []).append(a)
+    for rows in groups.values():
+        a, drug = dict(rows[0]), rows[0]["source"] == "pharmgkb"
+        if drug:
+            a["condition"] = _join(_drug(r["description"]) for r in rows)
+            a["details"] = list(dict.fromkeys(r["description"].removeprefix("ClinPGx: ") for r in rows))
+            level = min(r["significance"].removeprefix("pharmgkb_loe_") for r in rows).upper()
+            a["significance"] = f"Best evidence level: {level}"
+        else:
+            a["condition"] = _join(r["trait"] or r["condition"] for r in rows)
+            a["significance"] = "Linked in group studies"
         findings.append(_finding(
-            {**a, "_n": n}, "drug_response" if drug else "trait",
+            a, "drug_response" if drug else "trait",
             "May affect how a medicine works. Do not change a medicine because of this." if drug
             else "Found in large group studies. It says little about one person.",
             a["significance"], _copies(a), [], a["allele_frequency"], None))
@@ -111,7 +148,10 @@ def build(allelix: dict, scan: ancestry.Scan, checked: list[dict],
     sources = [{"name": s["display_name"], "version": s["version"], "used": s["state"] == "used"}
                for s in allelix["sources"]]
     sources.append({"name": "ClinGen", "version": clingen_date, "used": True})
-    notices = [{"code": w["code"], "message": w["message"], "count": w["count"]} for w in allelix["report_warnings"]]
+    # Allelix's own text for this one lists every position, which can be thousands.
+    short = {"di_calls_not_checked": "Insertion/deletion results at important positions could not be checked. These are unknown, not normal."}
+    notices = [{"code": w["code"], "message": short.get(w["code"], w["message"]), "count": w["count"]}
+               for w in allelix["report_warnings"]]
     hidden = allelix["clinvar"]
     for code, count, text in (
         ("clinvar_scored_down", hidden["pathogenic_rows_scored_down"] + hidden["common_allele_rows_scored_down"],
@@ -122,8 +162,8 @@ def build(allelix: dict, scan: ancestry.Scan, checked: list[dict],
         if count:
             notices.append({"code": code, "message": text, "count": count})
     not_checked = [
-        {"rsid": u["rsid"], "gene": u["gene"], "name": u.get("name"), "reason": u["reason"],
-         "message": u.get("message") or u.get("note")}
+        {"rsid": u["rsid"], "gene": u["gene"], "name": u.get("name") or None, "reason": u["reason"] or "no_call",
+         "message": u.get("message") or f"Not read by the chip. The result is unknown. {u.get('note') or ''}".strip()}
         for u in [*allelix["high_value_unchecked"], *allelix["high_value_no_calls"]]]
     return {
         "schema_version": 1, "is_synthetic": scan.is_synthetic,
