@@ -9,29 +9,27 @@
 <title>DNA Report</title>
 <style>
 :root {
-  color-scheme: light dark;
-  --bg: light-dark(#eef2f4, #10171c);
-  --surface: light-dark(#ffffff, #18222a);
-  --sunk: light-dark(#f5f8f9, #131c23);
-  --ink: light-dark(#16232d, #e6edf1);
-  --muted: light-dark(#4a5b67, #a9b8c2);
-  --line: light-dark(#d3dce1, #2f3e49);
-  --control: light-dark(#6f828f, #748895);
-  --accent: light-dark(#1d5b7d, #8cc4e4);
-  --on-accent: light-dark(#ffffff, #0d1a22);
-  --risk: light-dark(#8a3d00, #ffc48a);       --risk-bg: light-dark(#fdeedd, #3a2611);
-  --carrier: light-dark(#1b4f8f, #a5cbff);    --carrier-bg: light-dark(#e3eefb, #152c47);
-  --unclear: light-dark(#44515b, #c4d0d8);    --unclear-bg: light-dark(#e7ecef, #27333c);
-  --drug: light-dark(#56389a, #cfbdfb);       --drug-bg: light-dark(#eeeafb, #2c2348);
-  --trait: light-dark(#85305f, #f5b4d6);      --trait-bg: light-dark(#fae8f2, #3c1c2f);
-  --normal: light-dark(#1c6340, #93dcb2);     --normal-bg: light-dark(#e0f3e8, #143425);
-  --warn: light-dark(#5c4300, #f2d68e);       --warn-bg: light-dark(#fff4d6, #2f2814);
-  --stripe: light-dark(#e3e9ec, #25313a);
+  color-scheme: light;
+  --bg: #eef2f4;
+  --surface: #ffffff;
+  --sunk: #f5f8f9;
+  --ink: #16232d;
+  --muted: #4a5b67;
+  --line: #d3dce1;
+  --control: #6f828f;
+  --accent: #1d5b7d;
+  --on-accent: #ffffff;
+  --risk: #8a3d00;       --risk-bg: #fdeedd;
+  --carrier: #1b4f8f;    --carrier-bg: #e3eefb;
+  --unclear: #44515b;    --unclear-bg: #e7ecef;
+  --drug: #56389a;       --drug-bg: #eeeafb;
+  --trait: #85305f;      --trait-bg: #fae8f2;
+  --normal: #1c6340;     --normal-bg: #e0f3e8;
+  --warn: #5c4300;       --warn-bg: #fff4d6;
+  --stripe: #e3e9ec;
   --font: "Avenir Next", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   scroll-padding-top: 16px;
 }
-:root[data-theme="light"] { color-scheme: light; }
-:root[data-theme="dark"] { color-scheme: dark; }
 body { margin: 0; background: var(--bg); }
 
 .app { min-height: 100vh; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.55; overflow-wrap: break-word; }
@@ -224,7 +222,6 @@ body { margin: 0; background: var(--bg); }
   .th, .td { padding-left: 14px; padding-right: 10px; }
 }
 @media print {
-  :root, :root[data-theme] { color-scheme: light; }
   @page { margin: 16mm 14mm; }
   .app, body { background: #fff; font-size: 11pt; }
   .nav, .tools, .filters, .gap-filters, .pager, .skip, .no-print { display: none !important; }
@@ -813,18 +810,9 @@ function link(path, params = {}) {
   return "#/" + path + (q.size ? "?" + q : "");
 }
 const NAV = [["overview", "Overview"], ["findings", "Findings"], ["checked", "Checked variants", "Checked"], ["about", "About and limits", "About"]];
-function setTheme(v) {
-  if (v === "light" || v === "dark") document.documentElement.dataset.theme = v; else delete document.documentElement.dataset.theme;
-}
-let theme = "auto";
-try { theme = localStorage.getItem("dna-report-theme") || "auto"; } catch {}
-setTheme(theme);
 function frame(route, content) {
   const phone = matchMedia("(max-width: 640px)").matches;
   const main = h("main", { class: "main", id: "main", tabindex: "-1" }, content);
-  const pick = h("select", { class: "input input-small", id: "theme", onchange: () => { theme = pick.value; setTheme(theme); try { localStorage.setItem("dna-report-theme", theme); } catch {} } },
-    [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]].map(([v, t]) => h("option", { value: v }, t)));
-  pick.value = theme;
   app.className = "app";
   app.replaceChildren(...[
     h("a", { class: "skip", href: "#main", onclick: e => { e.preventDefault(); main.focus(); } }, "Skip to content"),
@@ -834,8 +822,7 @@ function frame(route, content) {
         const on = r === route || (r === "findings" && route === "finding") || (r === "overview" && route === "unchecked");
         return h("a", { class: "nav-link" + (on ? " nav-on" : ""), href: link(r), "aria-current": on ? (r === route ? "page" : "true") : null, "aria-label": phone && short ? long : null }, phone && short || long);
       })),
-      h("div", { class: "tools" }, h("label", { class: "vh", for: "theme" }, "Color theme"), pick,
-        route && h("button", { class: "btn", type: "button", onclick: () => print(), "aria-label": "Print this page" }, icon("print"), !phone && "Print")))),
+      h("div", { class: "tools" }, route && h("button", { class: "btn", type: "button", onclick: () => print(), "aria-label": "Print this page" }, icon("print"), !phone && "Print")))),
     main].filter(Boolean));
 }
 function errorView(msg) {

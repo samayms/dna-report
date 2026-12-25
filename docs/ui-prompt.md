@@ -8,7 +8,7 @@ AUDIENCE
 A curious adult with no genetics background. They may be anxious. The design must
 be calm, honest and easy to scan. Never alarming, never falsely reassuring.
 
-SCREENS (desktop and 390px phone width, light and dark mode)
+SCREENS (desktop and 390px phone width, light only, no dark mode or theme picker)
 1. Overview: counts by result type, the few findings that matter most, how much of
    the file could be read, and database dates.
 2. Findings: searchable list. Filter by label, stars and reliability. Sort by
