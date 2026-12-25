@@ -75,5 +75,4 @@ This repository holds code only. DNA files, reports and downloaded databases are
 ignored by Git. Never commit or attach them to an issue.
 
 Analysis is done by [allelix](https://github.com/allelix/allelix) (AGPL-3.0), which is
-installed separately. The design skill in `.agents/skills/impeccable` is by
-[pbakaus](https://github.com/pbakaus/impeccable) (Apache-2.0).
+installed separately.

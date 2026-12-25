@@ -117,7 +117,6 @@ can be checked.
 
 - `wrong-result`: a label, status, star count or genotype looks wrong.
 - `ui-check`: after changing `ui/`.
-- `impeccable`: designing or polishing the UI. The rules above win over style.
 
 ## Stop and ask
 
