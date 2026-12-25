@@ -182,7 +182,7 @@ def _lactose(calls: dict) -> dict:
     if "A" in marker["genotype"]:
         return _item(base, [marker], "Likely keeps digesting it")
     return _item(base, [marker], "May digest it less well with age",
-                 extra="You have no A letter. In Europeans that usually means lactase fades after childhood. "
+                 extra="The file shows no A letter. In Europeans that usually means lactase fades after childhood. "
                        "In other groups it is much less certain.")
 
 
@@ -205,7 +205,7 @@ def _red_hair(calls: dict) -> dict:
     if any(m["status"] != "read" for m in markers):
         return _item(base, markers, None)
     if copies == 1:
-        return _item(base, markers, "Red hair unlikely, but you may carry it", extra="You have one strong variant.")
+        return _item(base, markers, "Red hair unlikely, but you may carry it", extra="The file shows one strong variant.")
     return _item(base, markers, "Red hair unlikely", extra="None of the four strong variants was found.")
 
 

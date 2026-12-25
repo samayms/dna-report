@@ -57,7 +57,7 @@ It leaves out ethnicity and relatives, which Ancestry covers.
 - **Possible carrier**: one copy of a variant, for a condition that usually needs two.
 - **Unclear**: the databases or inheritance pattern do not settle it.
 - **Drug response**: may affect how a medicine works. Do not change medicine because of it.
-- **Trait**: found in large group studies, which says little about one person.
+- **Study link**: found in large group studies, which says little about one person.
 
 Checked positions show one status:
 

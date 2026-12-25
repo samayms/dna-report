@@ -41,11 +41,11 @@ body { margin: 0; background: var(--bg); }
 .skip:focus { left: 0; }
 
 .top { background: var(--surface); border-bottom: 1px solid var(--line); }
-.top-in { box-sizing: border-box; max-width: 1120px; margin: 0 auto; padding: 0 32px; display: flex; flex-wrap: wrap; align-items: center; column-gap: 32px; }
+.top-in { box-sizing: border-box; max-width: 1120px; margin: 0 auto; padding: 0 32px; display: flex; flex-wrap: wrap; align-items: center; column-gap: 24px; }
 .brand { display: flex; align-items: center; gap: 10px; min-height: 64px; font-size: 18px; font-weight: 600; }
 .brand-mark { color: var(--accent); width: 22px; height: 26px; flex: none; }
-.nav { display: flex; gap: 4px; flex: 1; }
-.app .nav-link { display: flex; align-items: center; min-height: 64px; padding: 0 14px; box-sizing: border-box; color: var(--muted); text-decoration: none; border-bottom: 3px solid transparent; border-top: 3px solid transparent; }
+.nav { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; min-width: 0; }
+.app .nav-link { display: flex; align-items: center; min-height: 64px; padding: 0 10px; box-sizing: border-box; color: var(--muted); text-decoration: none; border-bottom: 3px solid transparent; border-top: 3px solid transparent; }
 .app .nav-link:hover { color: var(--ink); }
 .app .nav-on { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
 .tools { display: flex; align-items: center; gap: 8px; }
@@ -98,6 +98,7 @@ body { margin: 0; background: var(--bg); }
 .rows { list-style: none; margin: 0; padding: 0; overflow: hidden; }
 .row { position: relative; display: grid; grid-template-columns: 172px minmax(0, 1fr) 124px 196px; gap: 6px 20px; padding: 18px 20px; border-top: 1px solid var(--line); margin-top: -1px; align-items: start; }
 .row:hover { background: var(--sunk); }
+.rows.stack, .rows.cards { overflow: visible; }
 .row-brief { grid-template-columns: 172px minmax(0, 1fr); }
 .row-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .app .row-link { color: var(--ink); text-decoration: none; font-size: 17px; line-height: 1.4; font-weight: 600; }
@@ -114,7 +115,9 @@ body { margin: 0; background: var(--bg); }
 .star { width: 17px; height: 17px; }
 .stars-cell { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 
-.filters { display: grid; grid-template-columns: minmax(0, 1.7fr) repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.filters { display: grid; grid-template-columns: minmax(0, 1.7fr) repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.main > p[hidden] { display: none; }
+.main > .filters ~ p { margin-bottom: 12px; }
 .list-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; min-height: 44px; margin-bottom: 8px; }
 .pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 24px; }
 .pager-mid { display: flex; align-items: center; gap: 8px; }
@@ -176,6 +179,50 @@ body { margin: 0; background: var(--bg); }
 .sk { background: var(--line); border-radius: 6px; }
 .sk-a { height: 34px; width: 46%; } .sk-b { height: 18px; width: 70%; } .sk-c { height: 128px; margin-top: 20px; border-radius: 12px; } .sk-d { height: 300px; border-radius: 12px; }
 
+.aside-line { margin: -28px 0 32px; }
+.row .warn { position: relative; font-size: 14px; }
+.links { list-style: none; margin: 0 0 40px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.app .link-card { display: flex; flex-direction: column; gap: 4px; height: 100%; min-height: 44px; box-sizing: border-box; padding: 16px 20px; color: var(--ink); text-decoration: none; }
+.app .link-card:hover { background: var(--sunk); }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.card { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.compare { display: flex; flex-direction: column; gap: 8px; }
+.compare-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; font-size: 14px; }
+.track { grid-column: 1 / -1; height: 12px; box-sizing: border-box; background: var(--surface); border: 1px solid var(--control); border-radius: 3px; overflow: hidden; }
+.fill { display: block; height: 100%; background: var(--accent); }
+.fill-all { background: var(--control); }
+.app .ext { display: inline-flex; align-items: center; min-height: 44px; }
+.links-out { list-style: none; margin: 0; padding: 0; }
+.trail { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 6px; }
+.trail li { display: flex; align-items: center; gap: 6px; }
+.trail li + li::before { content: "\2192"; color: var(--muted); }
+.step { padding: 4px 10px; border: 1px solid var(--control); border-radius: 6px; font-size: 15px; font-weight: 600; }
+.step-last { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; }
+.stats .dd { font-size: 28px; line-height: 1.2; font-weight: 600; font-variant-numeric: tabular-nums; }
+.chroms { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.chrom { display: grid; grid-template-columns: 28px minmax(0, 1fr) 92px; gap: 10px; align-items: center; font-size: 14px; font-variant-numeric: tabular-nums; }
+.chrom svg { display: block; width: 100%; height: 14px; }
+.more .table { border-top: 1px solid var(--line); }
+.more .td, .more .th { padding: 8px 14px; overflow-wrap: anywhere; }
+.trait-sum { padding: 16px 20px; cursor: pointer; min-height: 44px; }
+.trait-sum .h3 { display: inline; }
+.variants { list-style: none; margin: 0; padding: 0; }
+.check { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-bottom: 8px; cursor: pointer; }
+.check input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--accent); }
+.study-filters { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; margin-bottom: 8px; }
+.tabs { margin-bottom: 24px; }
+.app .tab-on { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+
+@media (max-width: 1080px) {
+  .brand { flex: 1; }
+  .nav { order: 3; flex: 1 0 100%; }
+  .app .nav-link { min-height: 48px; }
+}
+@media (max-width: 760px) {
+  .cards, .links { grid-template-columns: minmax(0, 1fr); }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 960px) {
   .cols { grid-template-columns: minmax(0, 1fr); }
   .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -192,13 +239,17 @@ body { margin: 0; background: var(--bg); }
 @media (max-width: 640px) {
   .main { padding: 24px 16px 48px; }
   .top-in { padding: 0 16px; }
-  .brand { min-height: 60px; flex: 1; }
-  .nav { order: 3; flex: 1 0 100%; gap: 0; justify-content: space-between; margin: 0 -8px; }
-  .app .nav-link { min-height: 48px; padding: 0 8px; }
+  .brand { min-height: 60px; }
+  .nav { gap: 0; margin: 0 -8px; }
+  .app .nav-link { padding: 0 8px; }
+  .study-filters { grid-template-columns: minmax(0, 1fr); }
+  .aside-line { margin-top: -20px; }
   .h1 { font-size: 27px; }
   .lead { font-size: 17px; }
   .head { margin-bottom: 24px; }
   .counts { margin-bottom: 32px; }
+  .more .th, .more .td { padding: 8px 6px; font-size: 14px; }
+  .more .th { font-size: 12px; overflow-wrap: normal; }
   .count-d { display: none; }
   .app .count-link { grid-template-columns: 36px minmax(0, 1fr); }
   .row { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 16px; }
@@ -222,13 +273,14 @@ body { margin: 0; background: var(--bg); }
 @media print {
   @page { margin: 16mm 14mm; }
   .app, body { background: #fff; font-size: 11pt; }
-  .nav, .tools, .filters, .gap-filters, .pager, .skip, .no-print { display: none !important; }
+  .nav, .tools, .filters, .gap-filters, .study-filters, .check, .tabs, .pager, .skip, .no-print { display: none !important; }
   .main { padding: 16px 0 0; max-width: none; }
   .cols { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .row, .part, .t-stack tr, .count, .warn, .panel.pad { break-inside: avoid; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .row, .part, .card, .chrom, .t-stack tr, .count, .warn, .panel.pad { break-inside: avoid; }
   .rows, .table, .counts { overflow: visible; }
   .h2, .h3 { break-after: avoid; }
-  .chip, .bar, .sw, .warn { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .chip, .bar, .sw, .warn, .track, .fill, .step, .chrom svg { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
 </style>
 </head>
@@ -285,7 +337,9 @@ const ICONS = {
   code: "M8 7l-5 5l5 5M16 7l5 5l-5 5M10.500 10a1.700 1.700 0 1 1 2.300 1.600c-.6.300-.8.600-.8 1.200M12 15.600v.2",
   info: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 11v5.500M12 7.500v.2",
   print: "M7 9V3.500h10V9M7 17H4V9h16v8h-3M7 14h10v6.500H7z",
-  back: "M11 5l-7 7l7 7M4 12h16"
+  back: "M11 5l-7 7l7 7M4 12h16",
+  up: "M12 20V5M5 12l7-7l7 7",
+  down: "M12 4v15M5 12l7 7l7-7"
 };
 const icon = name => s("svg", { class: "icon", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" }, s("path", { d: ICONS[name] }));
 
@@ -308,7 +362,7 @@ const LABELS = {
   possible_carrier: { text: "Possible carrier", icon: "half", note: "One copy of a variant that usually needs two" },
   drug_response: { text: "Drug response", icon: "pill", note: "May change how a medicine works" },
   unclear: { text: "Unclear", icon: "question", note: "Not enough evidence, or experts disagree" },
-  trait: { text: "Trait", icon: "person", note: "Linked in large studies of groups" }
+  trait: { text: "Study link", icon: "person", note: "Linked in large studies of groups" }
 };
 const ORDER = Object.keys(LABELS);
 const STATUSES = {
@@ -359,6 +413,27 @@ function nextSteps(f) {
   return f.reliability !== "higher" && f.label !== "trait" ? ["Confirm this reading with a clinical lab test before acting on it.", ...steps] : steps;
 }
 
+const CHIP_ERROR = "This exact result is a reported AncestryDNA chip error. Confirm with a clinical lab test.";
+const EFFECTS = {
+  large: "DNA decides most of this",
+  medium: "Medium effect",
+  small: "Small effect",
+  "depends on ancestry": "The effect depends on ancestry"
+};
+const MARKER_STATUS = {
+  read: "was read",
+  not_read: "was not read",
+  not_on_chip: "is not on the chip",
+  cant_interpret: "can't be interpreted"
+};
+const DIRECTIONS = {
+  raises: ["Linked to higher", "up"],
+  lowers: ["Linked to lower", "down"],
+  unclear: ["Direction unclear", "question"]
+};
+/* GRCh37 chromosome lengths, used only to draw bars to scale. */
+const LENGTHS = [249250621, 243199373, 198022430, 191154276, 180915260, 171115067, 159138663, 146364022, 141213431, 135534747, 135006516, 133851895, 115169878, 107349540, 102531392, 90354753, 81195210, 78077248, 59128983, 63025520, 48129895, 51304566];
+
 /* Why a variant was not checked. Any other code falls back to its own words. */
 const REASONS = {
   di_call: ["Insertion/deletion code", "cant_interpret", "code"],
@@ -379,6 +454,70 @@ const str = v => typeof v === "string" && v.trim() ? v.trim() : typeof v === "nu
 const num = v => typeof v === "number" && isFinite(v) ? v : null;
 const arr = v => Array.isArray(v) ? v.filter(x => x && typeof x === "object") : [];
 const oneOf = (v, set, other) => Object.hasOwn(set, v ?? "") ? v : other;
+const obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : null;
+const web = v => /^https?:\/\//i.test(v || "") ? v : null;
+const texts = v => Array.isArray(v) ? v.map(str).filter(Boolean) : [];
+const links = v => arr(v).map(x => ({ title: str(x.title) || str(x.text) || "Source", url: web(x.url) }));
+
+/* Each of these returns null when an older report has no such section. */
+function readTraits(v) {
+  if (!Array.isArray(v)) return null;
+  return arr(v).map(x => ({
+    name: str(x.name) || "Unnamed trait", ready: x.status === "ready", result: (x.status === "ready" && str(x.result)) || "Unknown",
+    percent: x.status === "ready" ? num(x.percent) : null, overall: x.status === "ready" ? num(x.overall_percent) : null,
+    percentOf: str(x.percent_of) || "have this trait", effect: str(x.effect), group: str(x.group), size: num(x.sample_size),
+    explanation: str(x.explanation), caution: str(x.caution), sources: links(x.sources),
+    markers: arr(x.markers).map(m => ({ rsid: str(m.rsid) || "Unnamed marker", genotype: str(m.genotype), status: oneOf(m.status, MARKER_STATUS, "cant_interpret") }))
+  }));
+}
+function readLine(v) {
+  const x = obj(v);
+  if (!x) return null;
+  return {
+    ready: x.status === "ready" && !!str(x.haplogroup), reason: str(x.reason), haplogroup: str(x.haplogroup), path: texts(x.path),
+    possible: str(x.possible_haplogroup), quality: str(x.quality_label), tested: num(x.markers_tested), informative: num(x.informative_tested),
+    conflicting: arr(x.conflicting).map(c => ({ position: num(c.position), found: str(c.found), expected: str(c.expected) })),
+    meaning: str(x.meaning), tree: str(x.tree_version), sources: links(x.sources)
+  };
+}
+function readRuns(v) {
+  const x = obj(v);
+  if (!x) return null;
+  return {
+    ready: x.status === "ready", reason: str(x.reason), used: num(x.markers_used), skipped: num(x.rare_markers_skipped), count: num(x.count), total: num(x.total_mb),
+    longest: num(x.longest_mb), percent: num(x.percent_of_autosomes), from15: num(x.percent_from_1_5_mb),
+    byLength: arr(x.by_length).map(b => ({ label: str(b.label), count: num(b.count), total: num(b.total_mb) })),
+    segments: arr(x.segments).map(g => ({ chromosome: +g.chromosome, start: num(g.start), end: num(g.end), mb: num(g.mb), markers: num(g.markers) }))
+      .filter(g => LENGTHS[g.chromosome - 1] && g.start != null && g.end != null),
+    meaning: str(x.meaning), context: links(x.context), sources: links(x.sources)
+  };
+}
+function readStudies(v) {
+  const x = obj(v);
+  if (!x) return null;
+  const counts = obj(x.counts) || {};
+  return {
+    ready: x.status === "ready", reason: str(x.reason), sources: links(x.sources),
+    total: num(counts.traits_total), notesTotal: num(counts.notes_total),
+    traits: arr(x.traits).map(t => {
+      const variants = arr(t.variants).map(v => ({
+        rsid: str(v.rsid), gene: str(v.gene), genotype: str(v.genotype), letter: str(v.letter),
+        copies: [0, 1, 2].includes(v.copies) ? v.copies : null, direction: oneOf(v.direction, DIRECTIONS, "unclear"),
+        odds: num(v.odds_ratio), effect: str(v.effect_text), p: num(v.p_value), pubmed: /^\d+$/.test(str(v.pubmed_id) || "") ? str(v.pubmed_id) : null
+      }));
+      const trait = str(t.trait) || "Unnamed trait";
+      return {
+        trait, category: str(t.category) || "No category", studies: num(t.studies), total: num(t.variants_total), variants,
+        carried: variants.some(v => v.copies > 0),
+        search: [trait, ...variants.flatMap(v => [v.gene, v.rsid])].filter(Boolean).join(" ").toLowerCase()
+      };
+    }),
+    notes: arr(x.notes).map(n => ({
+      rsid: str(n.rsid), gene: str(n.gene), genotype: str(n.genotype), summary: str(n.summary), url: web(n.url),
+      miscall: n.possible_chip_error === true, search: [n.gene, n.rsid, n.summary].map(str).filter(Boolean).join(" ").toLowerCase()
+    }))
+  };
+}
 function readReport() {
   const tag = document.getElementById("report-data");
   if (!tag || !tag.textContent.trim()) throw new Error("There is no report data in this file.");
@@ -405,6 +544,8 @@ function readReport() {
       f.freq = num(x.population_frequency);
       f.reliability = oneOf(x.reliability, TRUST, "unknown");
       f.url = /^https:\/\//i.test(x.url || "") ? x.url : null;
+      f.weak = x.weak === true;
+      f.chipError = str(x.known_chip_error);
       f.search = [f.gene, f.condition, f.rsid].filter(Boolean).join(" ").toLowerCase();
       return f;
     }),
@@ -415,7 +556,11 @@ function readReport() {
       g.search = [g.gene, g.name, g.rsid].filter(Boolean).join(" ").toLowerCase();
       return g;
     }) : null,
-    checked: arr(raw.checked_variants).map(x => ({ rsid: str(x.rsid), gene: str(x.gene), name: str(x.name), genotype: str(x.genotype), explanation: str(x.explanation), status: oneOf(x.status, STATUSES, "cant_interpret") }))
+    checked: arr(raw.checked_variants).map(x => ({ rsid: str(x.rsid), gene: str(x.gene), name: str(x.name), genotype: str(x.genotype), explanation: str(x.explanation), status: oneOf(x.status, STATUSES, "cant_interpret") })),
+    traits: readTraits(raw.traits),
+    line: readLine(raw.maternal_line),
+    runs: readRuns(raw.identical_stretches),
+    studies: readStudies(raw.studies)
   };
 }
 const fmt = n => n == null ? "Not recorded" : n.toLocaleString("en-US");
@@ -430,7 +575,19 @@ function date(v) {
 const isOld = v => Date.now() - Date.parse(dayIn(v)) > 183 * 864e5;
 const trustRank = { higher: 0, unknown: 1, low: 2 };
 const byImportance = (a, b) => ORDER.indexOf(a.label) - ORDER.indexOf(b.label) || (b.stars ?? -1) - (a.stars ?? -1) || trustRank[a.reliability] - trustRank[b.reliability] || byGene(a, b);
-const byGene = (a, b) => (a.gene === null) - (b.gene === null) || (a.gene || a.rsid || "").localeCompare(b.gene || b.rsid || "", "en");
+const byImportanceMainFirst = (a, b) => ORDER.indexOf(a.label) - ORDER.indexOf(b.label) || a.weak - b.weak || byImportance(a, b);
+const byGeneFirst = (a, b) => byGene(a, b) || byImportanceMainFirst(a, b);
+/* One shared collator. Large reports hold tens of thousands of rows. */
+const words = new Intl.Collator("en").compare;
+const byGene = (a, b) => (a.gene === null) - (b.gene === null) || words(a.gene || a.rsid || "", b.gene || b.rsid || "");
+/* Each order is worked out once per list, then reused while filtering. */
+const orders = new WeakMap();
+function sorted(list, how) {
+  let kept = orders.get(list);
+  if (!kept) orders.set(list, kept = new Map());
+  if (!kept.has(how)) kept.set(how, [...list].sort(how));
+  return kept.get(how);
+}
 
 /* ---------- Shared pieces ---------- */
 const chip = (set, key, prefix) => h("span", { class: "chip " + prefix + key }, icon(set[key].icon), set[key].text);
@@ -439,6 +596,12 @@ const starsText = f => f.stars == null ? (f.source && f.source !== "ClinVar" ? "
 const nameOf = f => (f.gene || f.rsid || "Unnamed") + " variant";
 const linked = f => f.names.length ? " linked to " + f.names[0] + (f.names.length > 1 ? " and " + (f.names.length - 1) + " more" : "") : ", condition not recorded";
 const warnLine = () => h("p", { class: "warn-line" }, icon("info"), h("span", {}, LOW));
+const warnBox = text => h("p", { class: "warn" }, icon("info"), h("span", {}, text));
+const chipWarn = f => f.chipError ? warnBox(CHIP_ERROR) : f.reliability === "low" && warnLine();
+const ext = (title, url) => url ? h("a", { class: "ext", href: url, rel: "noopener noreferrer", target: "_blank" }, title + " (new tab)") : h("span", {}, title);
+const sources = list => list.length > 0 && h("div", {}, h("h3", { class: "vh" }, "Sources"), h("ul", { class: "links-out" }, list.map(x => h("li", {}, ext(x.title, x.url)))));
+const missing = title => [head(title), h("div", { class: "panel empty" }, h("h2", { class: "h2" }, "This report doesn't include this section"), h("p", { class: "p" }, "It may come from an older version of the tool. Nothing can be said about it either way."))];
+const weakNote = n => plural(n, "weaker result is", "weaker results are") + " not in this count.";
 
 function row(f, brief) {
   return h("li", { class: brief ? "row row-brief" : "row" },
@@ -446,8 +609,9 @@ function row(f, brief) {
     h("div", { class: "row-main" },
       h("a", { class: "row-link", href: link("finding/" + encodeURIComponent(f.id)) }, nameOf(f), h("span", { class: "row-linked" }, linked(f))),
       h("p", { class: "small" }, f.label_reason || "No reason was recorded for this result."),
+      f.weak && h("p", { class: "meta" }, icon("question"), "Weak evidence"),
       !brief && h("p", { class: "small" }, (f.rsid ? f.rsid + ", " : "") + TRUST[f.reliability].text.toLowerCase() + " chip reliability"),
-      f.reliability === "low" && warnLine(),
+      chipWarn(f),
       brief && h("div", { class: "meta-wrap" },
         h("span", { class: "meta" }, pair(f.copies), copiesText(f)),
         h("span", { class: "meta" }, f.stars != null && starRow(f.stars), starsText(f)))),
@@ -508,8 +672,18 @@ function noFindings() {
     h("p", { class: "p" }, "Nothing readable in this file matched an entry in the databases used. That is not a sign of good or bad health. The chip skips most of your DNA, and it can miss important variants."),
     h("a", { class: "btn", href: link("checked") }, "See which variants were checked"));
 }
+function newPages() {
+  const { traits, line, runs, studies } = report, none = "Not in this report.";
+  const ready = traits?.filter(t => t.ready) || [];
+  const card = (route, title, ...facts) => h("li", {}, h("a", { class: "panel link-card", href: link(route) }, h("span", { class: "h3" }, title), facts.map(t => h("span", { class: "small" }, t))));
+  return h("ul", { class: "links" },
+    card("traits", "Traits", !traits ? none : ready.length + " of " + plural(traits.length, "trait has", "traits have") + " a result."),
+    card("ancestry", "DNA story", !line ? (runs ? "Maternal line not in this report." : none) : line.ready ? "Maternal line: " + line.haplogroup + "." : "The maternal line could not be placed."),
+    card("studies", "Studies", !studies ? none : !studies.ready ? "Study links could not be checked." : plural(studies.traits.length, "trait", "traits") + " with weak study links."));
+}
 function overview() {
-  const all = report.findings, top = [...all].sort(byImportance).filter(f => f.label !== "trait").slice(0, 4);
+  const every = report.findings, all = every.filter(f => !f.weak), weak = every.length - all.length;
+  const top = sorted(every, byImportanceMainFirst).filter(f => !f.weak && f.label !== "trait").slice(0, 4);
   return [
     head("Your results at a glance", h("p", { class: "lead" }, "This report compares an AncestryDNA file with public research. It can point to things worth checking. It can't diagnose a condition or rule one out.")),
     h("h2", { class: "vh" }, "Findings by type"),
@@ -518,14 +692,17 @@ function overview() {
       return h("li", { class: "count" }, h("a", { class: "count-link", href: link("findings", { label: k }) },
         chip(LABELS, k, "l-"), h("span", { class: "count-n" }, fmt(n)), h("span", { class: "count-d" }, LABELS[k].note)));
     })),
+    weak > 0 && h("p", { class: "p aside-line" }, weakNote(weak) + " ", h("a", { class: "ext", href: link("findings", { evidence: "weak" }) }, "See weaker results")),
     gapStrip(),
+    newPages(),
     h("div", { class: "cols" },
       h("section", { class: "stack" },
         top.length ? [h("h2", { class: "h2" }, "Start with these"),
           h("p", { class: "small" }, "Chosen by type of result, then by how well the evidence has been reviewed. " + STARS_NOTE),
           h("ul", { class: "rows panel" }, top.map(f => row(f, true))),
-          h("div", {}, h("a", { class: "btn no-print", href: link("findings") }, "See all " + plural(all.length, "finding", "findings")))]
+          h("div", {}, h("a", { class: "btn no-print", href: link("findings") }, "See all " + plural(all.length, "main result", "main results")))]
         : all.length ? [h("h2", { class: "h2" }, "Only trait results were found"), h("p", { class: "p" }, "These come from studies of large groups and say little about one person. The chip skips most of your DNA, so this can't rule anything out."), h("div", {}, h("a", { class: "btn", href: link("findings") }, "See the traits"))]
+        : weak ? [h("h2", { class: "h2" }, "Only weaker results were found"), h("p", { class: "p" }, "The evidence behind them is weak. The chip skips most of your DNA, so this can't rule anything out."), h("div", {}, h("a", { class: "btn", href: link("findings", { evidence: "weak" }) }, "See weaker results"))]
         : noFindings()),
       h("div", { class: "col" }, coverage(), databases()))
   ];
@@ -546,9 +723,10 @@ let redrawList = null;
 function findings(q) {
   const all = report.findings;
   if (!all.length) return [head("Findings"), noFindings()];
-  const st = { q: q.get("q") || "", label: q.get("label") || "", stars: q.get("stars") || "", trust: q.get("trust") || "", sort: q.get("sort") || "importance", page: +q.get("page") || 1 };
-  const out = h("div", {}), count = h("p", { class: "p", role: "status" });
-  const clear = () => { Object.assign(st, { q: "", label: "", stars: "", trust: "", page: 1 }); for (const c of controls) c.sync(); draw(); controls[0].el.focus(); };
+  const st = { q: q.get("q") || "", label: q.get("label") || "", stars: q.get("stars") || "", trust: q.get("trust") || "", evidence: q.get("evidence") || "main", sort: q.get("sort") || "importance", page: +q.get("page") || 1 };
+  const out = h("div", {}), count = h("p", { class: "p", role: "status" }), aside = h("p", { class: "p" });
+  const hasWeak = all.some(f => f.weak);
+  const clear = () => { Object.assign(st, { q: "", label: "", stars: "", trust: "", evidence: "main", page: 1 }); for (const c of controls) c.sync(); draw(); controls[0].el.focus(); };
   const clearBtn = h("button", { class: "btn", type: "button", onclick: clear }, "Clear filters");
   const controls = [];
   const select = (id, text, key, options) => {
@@ -559,35 +737,43 @@ function findings(q) {
   };
   const search = h("input", { class: "input", id: "q", type: "search", autocomplete: "off", spellcheck: "false", placeholder: "Such as HFE or rs6025", oninput: () => { st.q = search.value; st.page = 1; draw(); } });
   controls.push({ el: search, sync: () => { search.value = st.q; } }); search.value = st.q;
-  const n = k => all.filter(f => f.label === k).length;
+  const inScope = f => st.evidence === "all" || f.weak === (st.evidence === "weak");
+  const showAll = () => { st.evidence = "all"; st.page = 1; for (const c of controls) c.sync(); draw(); count.tabIndex = -1; count.focus(); };
   const filters = h("div", { class: "filters", role: "search", "aria-label": "Filter findings" },
     h("div", { class: "field filter-search" }, h("label", { class: "field-label", for: "q" }, "Search gene, condition or rsID"), search),
-    select("f-label", "Type of result", "label", [["", "All types"], ...ORDER.map(k => [k, LABELS[k].text + " (" + fmt(n(k)) + ")"])]),
+    select("f-evidence", "Evidence", "evidence", [["main", "Main results"], ["weak", "Weaker results"], ["all", "All"]]),
+    select("f-label", "Type of result", "label", [["", "All types"], ...ORDER.map(k => [k, LABELS[k].text])]),
     select("f-stars", "Review stars", "stars", [["", "Any"], ["1", "1 or more"], ["2", "2 or more"], ["3", "3 or more"], ["4", "4 only"], ["0", "0 only"]]),
     select("f-trust", "Chip reliability", "trust", [["", "Any"], ["higher", "Higher"], ["low", "Low"], ["unknown", "Unknown"]]),
     select("f-sort", "Sort by", "sort", [["importance", "Importance"], ["gene", "Gene, A to Z"]]));
 
   function draw(opts = {}) {
     const words = st.q.toLowerCase().split(/\s+/).filter(Boolean);
-    const hits = all.filter(f => (!st.label || f.label === st.label) && (!st.trust || f.reliability === st.trust)
-      && (!st.stars || (st.stars === "0" ? f.stars === 0 : f.stars >= +st.stars)) && words.every(w => f.search.includes(w)))
-      .sort(st.sort === "gene" ? (a, b) => byGene(a, b) || byImportance(a, b) : byImportance);
+    const matched = sorted(all, st.sort === "gene" ? byGeneFirst : byImportanceMainFirst).filter(f => (!st.label || f.label === st.label) && (!st.trust || f.reliability === st.trust)
+      && (!st.stars || (st.stars === "0" ? f.stars === 0 : f.stars >= +st.stars)) && words.every(w => f.search.includes(w)));
+    const hits = matched.filter(inScope);
+    const hidden = matched.length - hits.length, scope = all.filter(inScope).length;
+    for (const o of filters.querySelectorAll("#f-label option")) if (o.value) o.textContent = LABELS[o.value].text + " (" + fmt(all.filter(f => f.label === o.value && inScope(f)).length) + ")";
+    const kind = !hasWeak || st.evidence === "all" ? ["finding", "findings"] : st.evidence === "weak" ? ["weaker result", "weaker results"] : ["main result", "main results"];
+    aside.textContent = !hidden ? "" : st.evidence === "main" ? weakNote(hidden) : plural(hidden, "main result is", "main results are") + " not in this count.";
+    aside.hidden = !hidden;
     const size = opts.print ? PRINT_MAX : PAGE, pages = Math.max(1, Math.ceil(hits.length / size));
     if (!opts.print) st.page = Math.min(Math.max(1, st.page), pages);
     const page = opts.print ? 1 : st.page, from = (page - 1) * size, shown = hits.slice(from, from + size);
-    const filtered = st.q || st.label || st.stars || st.trust;
+    const filtered = st.q || st.label || st.stars || st.trust || st.evidence !== "main";
     clearBtn.hidden = !filtered;
     clearBtn.style.display = filtered ? "" : "none";
-    count.textContent = !hits.length ? "No matches" : hits.length > size ? "Showing " + fmt(from + 1) + " to " + fmt(from + shown.length) + " of " + plural(hits.length, "finding", "findings")
-      : plural(hits.length, "finding", "findings") + (filtered ? " of " + fmt(all.length) : "");
+    count.textContent = !hits.length ? "No matches" : hits.length > size ? "Showing " + fmt(from + 1) + " to " + fmt(from + shown.length) + " of " + plural(hits.length, ...kind)
+      : plural(hits.length, ...kind) + (hits.length < scope ? " of " + fmt(scope) : "");
     const go = p => { st.page = p; draw(); count.tabIndex = -1; count.focus({ preventScroll: true }); listHead.scrollIntoView({ block: "start" }); };
     out.replaceChildren(...(hits.length ? [
       h("ul", { class: "rows panel" }, shown.map(f => row(f))),
       ...(opts.print && hits.length > size ? [h("p", { class: "p" }, "Only the first " + fmt(size) + " are printed. Use the filters to print a shorter list.")] : []),
       ...(pages > 1 && !opts.print ? [pager(page, pages, go, "findings")] : [])
-    ] : [h("div", { class: "panel empty" }, h("h2", { class: "h2" }, "No findings match these filters"), h("p", { class: "p" }, "Try a shorter search, or clear the filters. The other findings are still in the report."), h("button", { class: "btn", type: "button", onclick: clear }, "Clear filters"))]));
+    ] : [h("div", { class: "panel empty" }, h("h2", { class: "h2" }, "No findings match these filters"), h("p", { class: "p" }, "Try a shorter search, or clear the filters. The other findings are still in the report."),
+      h("div", { class: "btns" }, hidden > 0 && h("button", { class: "btn", type: "button", onclick: showAll }, "Include all evidence"), h("button", { class: "btn", type: "button", onclick: clear }, "Clear filters")))]));
     if (!opts.print) {
-      const keep = Object.fromEntries(Object.entries(st).filter(([k, v]) => v && !(k === "sort" && v === "importance") && !(k === "page" && v === 1)));
+      const keep = Object.fromEntries(Object.entries(st).filter(([k, v]) => v && !(k === "sort" && v === "importance") && !(k === "evidence" && v === "main") && !(k === "page" && v === 1)));
       history.replaceState(null, "", link("findings", keep));
       lastList = location.hash;
     }
@@ -595,7 +781,7 @@ function findings(q) {
   const listHead = h("div", { class: "list-head" }, count, clearBtn);
   redrawList = draw;
   draw();
-  return [head("Findings", h("p", { class: "lead" }, "Every match between the file and the databases. " + STARS_NOTE)), filters, listHead, out];
+  return [head("Findings", h("p", { class: "lead" }, "Matches between the file and the databases. Weaker results are kept apart. Use Evidence to see them. " + STARS_NOTE)), filters, listHead, aside, out];
 }
 
 /* ---------- 3. Finding detail ---------- */
@@ -617,7 +803,8 @@ function detail(id) {
     h("div", { class: "head" }, h("div", {}, back),
       h("div", {}, chip(LABELS, f.label, "l-")),
       h("h1", { class: "h1", tabindex: "-1" }, nameOf(f) + linked(f)),
-      f.reliability === "low" && h("p", { class: "warn" }, icon("info"), h("span", {}, LOW))),
+      f.weak && warnBox("The evidence for this result is weak. It is kept apart from the main results."),
+      f.chipError ? [warnBox(CHIP_ERROR), h("p", { class: "p" }, h("strong", {}, "SNPedia note, written by community members: "), f.chipError)] : f.reliability === "low" && warnBox(LOW)),
     h("div", { class: "cols" },
       h("div", { class: "col" },
         h("section", { class: "stack" }, h("h2", { class: "h2" }, "What was found"),
@@ -676,7 +863,7 @@ function checked() {
           h("td", { class: "td", role: "cell" }, chip(STATUSES, v.status, "s-")),
           h("td", { class: "td", role: "cell" }, h("div", { class: "stack" },
             h("p", { class: "p" }, v.explanation || "No explanation was recorded."),
-            f && f.reliability === "low" && warnLine(),
+            f && chipWarn(f),
             h("p", { class: "small" }, "Chip output: " + (v.genotype || "none")),
             f && h("a", { href: link("finding/" + encodeURIComponent(f.id)) }, "Read the " + (f.gene || f.rsid) + " finding"))));
       })))];
@@ -764,6 +951,186 @@ function unchecked(q) {
   return page;
 }
 
+/* ---------- Traits ---------- */
+function compareBar(label, value, cls) {
+  return h("div", { class: "compare-row" }, h("span", {}, label), h("strong", {}, value + " in 100"),
+    h("div", { class: "track", "aria-hidden": "true" }, h("span", { class: cls, style: "width: " + Math.max(0, Math.min(100, value)) + "%" })));
+}
+function traitCard(t) {
+  const known = t.percent != null;
+  const why = t.markers.filter(m => m.status !== "read");
+  return h("li", { class: "panel pad card" },
+    h("div", {}, h("p", { class: "small" }, t.name), h("h2", { class: "h2" }, t.result)),
+    !t.ready && (why.length ? h("ul", { class: "links-out" }, why.map(m => h("li", { class: "meta" }, chip(STATUSES, m.status, "s-"), h("span", {}, "Marker " + m.rsid + " " + MARKER_STATUS[m.status] + "."))))
+      : h("p", { class: "p" }, "The letters that were read don't give an answer.")),
+    known && [
+      h("p", { class: "p" }, t.percent + " in 100 people with your result " + t.percentOf + (t.overall != null ? ", compared with " + t.overall + " in 100 overall." : ". No overall figure was published.")),
+      h("div", { class: "compare" }, compareBar("People with your result", t.percent, "fill"), t.overall != null && compareBar("Everyone in the study", t.overall, "fill fill-all"))],
+    t.ready && !known && h("p", { class: "p" }, h("strong", {}, "No percentage: "), t.caution || "no published figure was recorded."),
+    h("p", { class: "p" }, h("strong", {}, (EFFECTS[t.effect] || "Size of effect not recorded") + ".")),
+    t.explanation && h("p", { class: "small" }, t.explanation),
+    h("p", { class: "small" }, "Group studied: " + (t.group || "not recorded") + (t.size != null ? " (" + fmt(t.size) + " people)." : ". Size not recorded.")),
+    t.caution && !(t.ready && !known) && h("p", { class: "small" }, "Caution: " + t.caution),
+    h("p", { class: "small" }, "Your letters: " + (t.markers.map(m => m.rsid + " " + (m.genotype || "none")).join(", ") || "not recorded")),
+    sources(t.sources));
+}
+function traits() {
+  if (!report.traits) return missing("Traits");
+  return [head("Traits", h("p", { class: "lead" }, "Well-studied everyday traits. Each result comes from a study of a group, so it can be wrong for one person.")),
+    report.traits.length ? h("ul", { class: "cards rows" }, report.traits.map(traitCard))
+      : h("div", { class: "panel empty" }, h("h2", { class: "h2" }, "No traits are listed"), h("p", { class: "p" }, "That says nothing about any trait."))];
+}
+
+/* ---------- DNA story ---------- */
+function maternal(x) {
+  const top = h("h2", { class: "h2" }, "Maternal line");
+  if (!x) return h("section", { class: "stack" }, top, h("div", { class: "panel pad" }, h("p", { class: "p" }, "This report doesn't include this section.")));
+  const possible = x.possible && h("p", { class: "p" }, "Less certain: could be " + x.possible + ".");
+  return h("section", { class: "stack" }, top,
+    h("div", { class: "panel pad stack" },
+      x.ready ? [
+        h("p", { class: "p" }, "A haplogroup is a named branch of the family tree of this DNA."),
+        h("p", { class: "gap-n", style: "margin: 0" }, x.haplogroup),
+        x.path.length > 0 && [h("p", { class: "small" }, "Path through the tree, oldest first and newest last."),
+          h("ol", { class: "trail" }, x.path.map((n, i) => h("li", {}, h("span", { class: "step" + (i === x.path.length - 1 ? " step-last" : "") }, n))))],
+        possible,
+        h("p", { class: "p" }, h("strong", {}, "Quality of the fit: " + (x.quality || "not recorded") + ". "), x.reason)
+      ] : [h("h3", { class: "h3" }, "Unknown"), h("p", { class: "p" }, x.reason || "No reason was recorded."), possible],
+      h("p", { class: "small" }, "Positions read: " + fmt(x.tested) + ". Of those, " + fmt(x.informative) + " help tell branches apart."),
+      x.ready && h("p", { class: "small" }, x.conflicting.length ? plural(x.conflicting.length, "reading does", "readings do") + " not fit this branch." : "No reading conflicts with this branch.")),
+    x.conflicting.length > 0 && h("details", { class: "panel more" }, h("summary", { class: "more-sum" }, "Readings that do not fit"),
+      h("table", { class: "table" }, h("thead", {}, h("tr", {}, ["Position", "Letter read", "Letter expected"].map(t => h("th", { class: "th", scope: "col" }, t)))),
+        h("tbody", {}, x.conflicting.slice(0, 200).map(c => h("tr", {}, [fmt(c.position), c.found, c.expected].map(t => h("td", { class: "td" }, t || "Not recorded")))))),
+      x.conflicting.length > 200 && h("p", { class: "small pad" }, "Only the first 200 are listed.")),
+    x.meaning && h("p", { class: "p" }, x.meaning),
+    x.tree && h("p", { class: "small" }, x.tree),
+    sources(x.sources));
+}
+function chromosomeBar(n, segments) {
+  const scale = v => +(v / 1e6).toFixed(2), length = scale(LENGTHS[n - 1]);
+  return h("li", { class: "chrom" }, h("span", {}, h("span", { class: "vh" }, "Chromosome "), n),
+    s("svg", { viewBox: "0 0 250 14", preserveAspectRatio: "none", "aria-hidden": "true" },
+      s("rect", { x: 0, y: 1, width: length, height: 12, fill: "var(--sunk)", stroke: "var(--control)", "vector-effect": "non-scaling-stroke" }),
+      ...segments.map(g => s("rect", { x: scale(g.start), y: 1, width: Math.max(1, scale(g.end - g.start)), height: 12, fill: "var(--accent)" }))),
+    h("span", {}, segments.length ? plural(segments.length, "stretch", "stretches") : "None found"));
+}
+function stretches(x) {
+  const top = h("h2", { class: "h2" }, "Long identical stretches");
+  if (!x) return h("section", { class: "stack" }, top, h("div", { class: "panel pad" }, h("p", { class: "p" }, "This report doesn't include this section.")));
+  const mb = v => v == null ? "Not recorded" : fmt(v) + " Mb", pct = v => v == null ? "Not recorded" : v + "%";
+  const table = (caption, cols, rows) => h("table", { class: "table" }, h("caption", { class: "vh" }, caption),
+    h("thead", {}, h("tr", {}, cols.map(t => h("th", { class: "th", scope: "col" }, t)))),
+    h("tbody", {}, rows.map(r => h("tr", {}, r.map((t, i) => h(i ? "td" : "th", { class: "td", scope: i ? null : "row" }, t))))));
+  return h("section", { class: "stack" }, top,
+    h("p", { class: "p" }, "Your DNA comes in two copies. These are long runs where both read the same. Mb means one million DNA letters. Chromosomes 1 to 22 are checked."),
+    x.ready ? [
+      h("dl", { class: "panel pad stats" }, [["Total length", mb(x.total)], ["Stretches", fmt(x.count)], ["Longest", mb(x.longest)], ["Share of chromosomes 1 to 22", pct(x.percent)]].map(([k, v]) => h("div", {}, h("dt", { class: "dt" }, k), h("dd", { class: "dd" }, v)))),
+      x.byLength.length > 0 && h("div", { class: "panel more" }, table("Stretches by length", ["Length", "How many", "Total"], x.byLength.map(b => [b.label || "Not recorded", fmt(b.count), mb(b.total)]))),
+      h("div", { class: "panel pad stack" }, h("h3", { class: "h3" }, "Where they are"),
+        h("p", { class: "small" }, "Each bar is one chromosome, drawn to scale. Filled parts mark the stretches."),
+        h("ul", { class: "chroms" }, LENGTHS.map((_, i) => chromosomeBar(i + 1, x.segments.filter(g => g.chromosome === i + 1))))),
+      x.segments.length > 0 && h("details", { class: "panel more" }, h("summary", { class: "more-sum" }, "The same stretches as a table"),
+        table("Each stretch and its position", ["Chromosome", "From", "To", "Length"], x.segments.map(g => [String(g.chromosome), mb(+(g.start / 1e6).toFixed(2)), mb(+(g.end / 1e6).toFixed(2)), mb(g.mb)])))
+    ] : h("div", { class: "panel pad stack" }, h("h3", { class: "h3" }, "Unknown"), h("p", { class: "p" }, x.reason || "No reason was recorded."), h("p", { class: "small" }, "Positions read on chromosomes 1 to 22: " + fmt(x.used) + ".")),
+    x.skipped > 0 && h("p", { class: "small" }, "Positions skipped because their letters are rare: " + fmt(x.skipped) + ". Nearly everyone matches at those, so they would look like stretches."),
+    x.meaning && h("p", { class: "p" }, x.meaning),
+    x.context.length > 0 && h("div", { class: "panel pad stack" }, h("h3", { class: "h3" }, "For comparison"),
+      x.from15 != null && h("p", { class: "p" }, h("strong", {}, "In this file: " + x.from15 + "%"), " of chromosomes 1 to 22 is in stretches of 1.5 Mb or more. Use this figure with the study figures below."),
+      h("ul", { class: "list" }, x.context.map(c => h("li", {}, c.title + " ", c.url && ext("Study", c.url))))),
+    sources(x.sources));
+}
+function ancestryPage() {
+  if (!report.line && !report.runs) return missing("DNA story");
+  return [head("DNA story", h("p", { class: "lead" }, "One line of ancestors, and the places where your two copies match.")),
+    h("div", { class: "col" }, maternal(report.line), stretches(report.runs))];
+}
+
+/* ---------- Studies ---------- */
+const pText = p => !p ? "below 1e-308" : p.toExponential(1);
+function variantPart(v) {
+  const [text, pic] = DIRECTIONS[v.direction];
+  return h("li", { class: "part" },
+    h("h3", { class: "h3" }, (v.gene || "Gene not recorded") + (v.rsid ? ", " + v.rsid : "")),
+    h("p", { class: "meta" }, icon(pic), text),
+    facts([["Your letters", v.genotype], ["Listed letter", v.letter || "Not stated"],
+      ["Copies of it", v.copies == null ? "Not counted" : String(v.copies)],
+      ["Odds ratio (compares groups, not a personal chance)", v.odds == null ? "None given" : String(v.odds)],
+      ["p-value", pText(v.p)]]),
+    v.effect && h("p", { class: "small" }, v.effect),
+    h("div", {}, v.pubmed ? ext("PubMed study " + v.pubmed, "https://pubmed.ncbi.nlm.nih.gov/" + v.pubmed + "/") : h("span", { class: "small" }, "No PubMed number")));
+}
+function traitItem(t) {
+  return h("li", {}, h("details", { class: "panel more" },
+    h("summary", { class: "trait-sum" }, h("h2", { class: "h3" }, t.trait),
+      h("div", { class: "small" }, t.category.replace(/_/g, " ") + ". " + (t.studies != null ? plural(t.studies, "study", "studies") + ". " : "") + (t.carried ? "At least one listed letter is in the file." : "No copy of a listed letter was counted."))),
+    t.total > t.variants.length && h("p", { class: "small part" }, "Showing " + t.variants.length + " of " + fmt(t.total) + " variants."),
+    h("ul", { class: "variants" }, t.variants.map(variantPart))));
+}
+function noteItem(n) {
+  return h("li", { class: "part" },
+    h("h2", { class: "h3" }, (n.gene || "Gene not recorded") + (n.rsid ? ", " + n.rsid : "")),
+    h("p", { class: "meta" }, icon("person"), "Community-written. Your letters: " + (n.genotype || "not recorded")),
+    h("p", { class: "p" }, n.summary || "No text recorded."),
+    n.miscall && warnBox("This entry mentions a possible chip error. Confirm with a clinical lab test."),
+    n.url && h("div", {}, ext("Read on SNPedia", n.url)));
+}
+function studiesPage(q) {
+  const x = report.studies;
+  if (!x) return missing("Studies");
+  const notes = q.get("tab") === "notes", all = notes ? x.notes : x.traits;
+  const top = head("Studies", h("p", { class: "lead" }, "These are weak links seen in large groups of people. They do not predict what happens to one person."));
+  if (!x.ready) return [top, h("div", { class: "panel empty" }, h("h2", { class: "h2" }, "Unknown"), h("p", { class: "p" }, x.reason || "Study links could not be checked."))];
+  const st = { q: q.get("q") || "", category: q.get("category") || "", mine: q.get("mine") === "1", page: +q.get("page") || 1 };
+  const tab = (on, text, params) => h("a", { class: "btn" + (on ? " tab-on" : ""), href: link("studies", params), "aria-current": on ? "true" : null }, text);
+  const status = h("p", { class: "p", role: "status" }), out = h("div", {});
+  const search = h("input", { class: "input", id: "q", type: "search", autocomplete: "off", spellcheck: "false", placeholder: notes ? "Gene, rsID or word" : "Trait, gene or rsID", oninput: () => { st.q = search.value; st.page = 1; draw(); } });
+  search.value = st.q;
+  const tally = new Map();
+  for (const t of x.traits) tally.set(t.category, (tally.get(t.category) || 0) + 1);
+  if (!tally.has(st.category)) st.category = "";
+  const category = h("select", { class: "input", id: "s-cat", onchange: () => { st.category = category.value; st.page = 1; draw(); } },
+    h("option", { value: "" }, "All categories"), [...tally].sort((a, b) => b[1] - a[1]).map(([k, n]) => h("option", { value: k }, k.replace(/_/g, " ") + " (" + fmt(n) + ")")));
+  category.value = st.category;
+  const mine = h("input", { type: "checkbox", id: "s-mine", onchange: () => { st.mine = mine.checked; st.page = 1; draw(); } });
+  mine.checked = st.mine;
+  const clear = () => { st.q = search.value = ""; st.category = category.value = ""; st.mine = mine.checked = false; st.page = 1; draw(); search.focus(); };
+  const clearBtn = h("button", { class: "btn", type: "button", onclick: clear }, "Clear filters");
+  const listHead = h("div", { class: "list-head" }, status, clearBtn);
+  function draw(opts = {}) {
+    const words = st.q.toLowerCase().split(/\s+/).filter(Boolean);
+    const hits = all.filter(t => words.every(w => t.search.includes(w)) && (notes || ((!st.category || t.category === st.category) && (!st.mine || t.carried))));
+    const size = opts.print ? PRINT_MAX : PAGE, pages = Math.max(1, Math.ceil(hits.length / size));
+    if (!opts.print) st.page = Math.min(Math.max(1, st.page), pages);
+    const at = opts.print ? 1 : st.page, from = (at - 1) * size, shown = hits.slice(from, from + size);
+    const filtered = st.q || (!notes && (st.category || st.mine)), kind = notes ? ["note", "notes"] : ["trait", "traits"];
+    clearBtn.style.display = filtered ? "" : "none";
+    status.textContent = !hits.length ? "No matches" : hits.length > size ? "Showing " + fmt(from + 1) + " to " + fmt(from + shown.length) + " of " + plural(hits.length, ...kind)
+      : plural(hits.length, ...kind) + (filtered ? " of " + fmt(all.length) : "");
+    const go = p => { st.page = p; draw(); status.tabIndex = -1; status.focus({ preventScroll: true }); listHead.scrollIntoView({ block: "start" }); };
+    out.replaceChildren(...(hits.length ? [
+      notes ? h("ul", { class: "rows panel" }, shown.map(noteItem)) : h("ul", { class: "rows stack" }, shown.map(traitItem)),
+      ...(opts.print && hits.length > size ? [h("p", { class: "p" }, "Only the first " + fmt(size) + " are printed. Use the filters to print a shorter list.")] : []),
+      ...(pages > 1 && !opts.print ? [pager(at, pages, go, kind[1])] : [])
+    ] : [h("div", { class: "panel empty" }, h("h2", { class: "h2" }, "Nothing to show"), h("p", { class: "p" }, filtered ? "Try a shorter search, or clear the filters." : "None are listed. That says nothing either way."), filtered && h("button", { class: "btn", type: "button", onclick: clear }, "Clear filters"))]));
+    if (!opts.print) history.replaceState(null, "", link("studies", Object.fromEntries(Object.entries({ tab: notes ? "notes" : "", q: st.q, category: st.category, mine: st.mine ? "1" : "", page: st.page > 1 ? st.page : "" }).filter(([, v]) => v))));
+  }
+  redrawList = draw;
+  draw();
+  const total = notes ? x.notesTotal : x.total;
+  return [top,
+    h("nav", { class: "btns tabs", "aria-label": "Kind of source" }, tab(!notes, "Study links (" + fmt(x.traits.length) + ")", {}), tab(notes, "Community notes (" + fmt(x.notes.length) + ")", { tab: "notes" })),
+    h("div", { class: "stack" },
+      notes ? h("p", { class: "p" }, "These notes are written by members of SNPedia, a community site. They are not reviewed like medical advice.")
+        : h("p", { class: "p" }, "Higher or lower says which way the listed letter was linked in a study. A smaller p-value means the link is less likely to be chance. It says nothing about its size."),
+      total > all.length && h("p", { class: "small" }, fmt(all.length) + " of " + fmt(total) + " are in this report. The rest were cut to keep it small."),
+      x.reason && h("details", {}, h("summary", { class: "more-sum" }, "How this list was made"), h("p", { class: "small" }, x.reason)),
+      h("div", { class: notes ? "stack" : "study-filters", role: "search", "aria-label": notes ? "Filter notes" : "Filter study links" },
+        h("div", { class: "field" }, h("label", { class: "field-label", for: "q" }, notes ? "Search notes" : "Search trait, gene or rsID"), search),
+        !notes && h("div", { class: "field" }, h("label", { class: "field-label", for: "s-cat" }, "Category"), category)),
+      !notes && h("label", { class: "check" }, mine, h("span", {}, "Only where I have at least one copy of the listed letter"))),
+    listHead, out, sources(x.sources)];
+}
+
 /* ---------- 5. About and limits ---------- */
 function about() {
   const sec = (title, ...kids) => h("section", { class: "stack" }, h("h2", { class: "h2" }, title), kids);
@@ -806,7 +1173,7 @@ function link(path, params = {}) {
   if (demo) q.set("demo", demo);
   return "#/" + path + (q.size ? "?" + q : "");
 }
-const NAV = [["overview", "Overview"], ["findings", "Findings"], ["checked", "Checked variants", "Checked"], ["about", "About and limits", "About"]];
+const NAV = [["overview", "Overview"], ["findings", "Findings"], ["traits", "Traits"], ["ancestry", "DNA story"], ["studies", "Studies"], ["checked", "Checked variants", "Checked"], ["about", "About"]];
 function frame(route, content) {
   const phone = matchMedia("(max-width: 640px)").matches;
   const main = h("main", { class: "main", id: "main", tabindex: "-1" }, content);
@@ -845,12 +1212,12 @@ function render(first) {
   if (want !== demo) lastList = "";
   demo = want;
   if (demo === "loading") { frame("", []); app.querySelector("main").replaceWith(loading.find(n => n.nodeName === "MAIN").cloneNode(true)); return; }
-  report = demo === "empty" ? { ...base, findings: [], checked: [], notices: [], gaps: [] } : demo === "long" ? (report?.findings.length === 5000 ? report : manyFindings()) : base;
+  report = demo === "empty" ? { ...base, findings: [], checked: [], notices: [], gaps: [], traits: null, line: null, runs: null, studies: null } : demo === "long" ? (report?.findings.length === 5000 ? report : manyFindings()) : base;
   if (demo === "error") { frame("", errorView("The report data is damaged or incomplete.")); }
   else {
     let where = NAV.some(n => n[0] === route) || route === "finding" || route === "unchecked" ? route : "overview", raw = id || "";
     try { raw = decodeURIComponent(raw); } catch {}
-    frame(where, { overview, findings: () => findings(q), finding: () => detail(raw), unchecked: () => unchecked(q), checked, about }[where]());
+    frame(where, { overview, findings: () => findings(q), finding: () => detail(raw), unchecked: () => unchecked(q), traits, ancestry: ancestryPage, studies: () => studiesPage(q), checked, about }[where]());
   }
   const h1 = app.querySelector("h1");
   document.title = (h1 ? h1.textContent + " | " : "") + "DNA Report";
