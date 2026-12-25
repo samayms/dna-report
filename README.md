@@ -27,7 +27,7 @@ python3.12 -m venv .venv
 .venv/bin/python -m dna_report demo
 ```
 
-Writes a fake file and a report marked "Fake test data" to `out/report.html`.
+Writes a fake file and a report from it to `out/report.html`.
 
 ## Run it on your own file
 

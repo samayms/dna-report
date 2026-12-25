@@ -42,7 +42,6 @@ RULES
 - When reliability is "low", put this next to the result: "DNA chips are often
   wrong about rare variants. Confirm with a clinical lab test."
 - Never say "you have" a disease, "all clear" or "no risk".
-- When is_synthetic is true, show a permanent "Fake test data" banner.
 - No uploads, accounts, analytics, share buttons, web fonts, CDNs or remote images.
 - Meet WCAG AA. Support keyboard use and printing.
 - Design empty, loading, error and very long list states (5,000 findings).
