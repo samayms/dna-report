@@ -51,11 +51,12 @@ def load_clingen(path: Path) -> Inheritance:
 
 
 def inheritance_for(gene: str, condition: str, clingen: Inheritance) -> list[str]:
-    """Codes for the matching condition, else every code known for the gene."""
+    """Codes for the named conditions, or every code for the gene if any name is unmatched."""
     links = clingen.get(gene, [])
-    named = {words(c) for c in re.split(r"[|;]", condition)}
-    exact = {code for disease, code in links if words(disease) in named}
-    return sorted(exact or {code for _, code in links})
+    named = {words(c) for c in re.split(r"[|;]", condition)} - {"", "not provided", "not specified"}
+    matched = {words(disease) for disease, _ in links} & named
+    settled = bool(named) and matched == named
+    return sorted({code for disease, code in links if not settled or words(disease) in named})
 
 
 def is_pathogenic(significance: str) -> bool:
@@ -71,10 +72,12 @@ def disease_label(zygosity: str, chromosome: str, inheritance: list[str], *,
         return "unclear", "The chip read only part of this position."
     if chromosome == "MT":
         return "possible_at_risk", "Mitochondrial variant. Its effect depends on how many cells carry it, which a chip cannot show."
-    if chromosome == "X":
-        if zygosity == "heterozygous":
-            return "possible_carrier", "One of two X copies. Some carriers of X-linked conditions do have symptoms."
+    if chromosome == "X" and zygosity != "heterozygous":
         return "possible_at_risk", "Every X copy the chip read has this variant."
+    if "XL" in codes and not codes & ONE_COPY:
+        # ClinGen's XL code does not say whether one copy is enough.
+        return ("possible_at_risk" if in_acmg else "unclear"), (
+            "One of two X copies. Some people with one copy have symptoms and others do not.")
     if zygosity == "homozygous":
         return "possible_at_risk", "Two copies found."
     if not codes & (ONE_COPY | {"AR"}):

@@ -6,11 +6,9 @@ import argparse
 import json
 import os
 import shutil
-import ssl
 import subprocess
 import sys
 import tempfile
-import urllib.request
 from datetime import datetime
 from pathlib import Path
 
@@ -55,7 +53,8 @@ def run_allelix(dna: Path, out: Path) -> dict:
          "--format", "ancestrydna", "--min-magnitude", "4", "--output", str(out)],
         capture_output=True, text=True)
     if p.returncode or not out.exists():
-        raise Stop("Allelix could not analyze the file:\n" + p.stderr[-2000:])
+        # Its messages can contain genotypes, so they are never shown.
+        raise Stop(f"Allelix could not analyze the file (exit code {p.returncode}). Its details are hidden because they can contain DNA results.")
     return json.loads(out.read_text("utf-8"))
 
 
@@ -94,11 +93,10 @@ def update() -> None:
     DATA.mkdir(parents=True, exist_ok=True)
     code = subprocess.run([*allelix_command(), "db", "update", "--data-dir", str(DATA),
                            "--build", "grch37", "--no-alphamissense"], env=env).returncode
-    context = ssl.create_default_context(cafile=env.get("SSL_CERT_FILE"))
-    with urllib.request.urlopen(CLINGEN_URL, timeout=60, context=context) as r:
-        body = r.read()
+    # curl checks certificates against the macOS trust store. /etc/ssl/cert.pem lacks ClinGen's root.
     new = CLINGEN.with_suffix(".new")
-    new.write_bytes(body)
+    subprocess.run(["/usr/bin/curl", "--fail", "--silent", "--show-error", "--location", "--proto", "=https",
+                    "--max-time", "120", "--output", str(new), CLINGEN_URL], check=True)
     if "CFTR" not in labels.load_clingen(new):
         raise Stop("The ClinGen download looks incomplete. The old copy was kept.")
     shutil.move(new, CLINGEN)
@@ -125,6 +123,6 @@ def main(argv: list[str] | None = None) -> int:
             page = make_report(args.file, ROOT / "reports" / datetime.now().strftime("%Y-%m-%d_%H%M%S"))
         print(f"Report ready: {page}")
         return 0
-    except (Stop, ancestry.BadFile, report.BadAllelixReport, ValueError) as e:
+    except (Stop, subprocess.CalledProcessError, ancestry.BadFile, report.BadAllelixReport, ValueError) as e:
         print(f"Stopped: {e}", file=sys.stderr)
         return 1

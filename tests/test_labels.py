@@ -16,7 +16,10 @@ def label(zyg, codes, chrom="6", acmg=False, other=False):
     ("heterozygous", ["AD", "AR"], {"acmg": True}, "possible_at_risk"),
     ("heterozygous", ["AR"], {"other": True}, "unclear"),
     ("heterozygous", [], {}, "unclear"),
-    ("heterozygous", ["XL"], {"chrom": "X"}, "possible_carrier"),
+    ("heterozygous", ["XL"], {"chrom": "X"}, "unclear"),
+    ("heterozygous", ["XL"], {"chrom": "X", "acmg": True}, "possible_at_risk"),
+    ("heterozygous", ["AD"], {"chrom": "X"}, "possible_at_risk"),
+    ("heterozygous", ["AR"], {"chrom": "X"}, "possible_carrier"),
     ("homozygous", ["XL"], {"chrom": "X"}, "possible_at_risk"),
     ("half_call", ["AD"], {}, "unclear"),
 ])
@@ -54,6 +57,7 @@ def test_clingen_uses_the_matching_condition_and_drops_weak_links(tmp_path):
                  '"G","1","disease two","M","AR","S","Strong"\n'
                  '"W","1","weak","M","AD","S","Disputed"\n')
     c = labels.load_clingen(p)
-    assert labels.inheritance_for("G", "Disease one|other", c) == ["AD"]
+    assert labels.inheritance_for("G", "Disease one; not provided", c) == ["AD"]
+    assert labels.inheritance_for("G", "Disease one|other", c) == ["AD", "AR"]
     assert labels.inheritance_for("G", "other", c) == ["AD", "AR"]
     assert labels.inheritance_for("W", "weak", c) == []

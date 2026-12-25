@@ -19,6 +19,7 @@ h3,p{margin:.25rem 0}.warn{border-left:4px solid #c60;padding-left:.6rem}
 <p>This is not a medical test. Nothing found does not mean no risk.</p>
 <h2>Findings</h2><div id="findings"></div>
 <h2>Checked variants</h2><div id="checked"></div>
+<h2>What could not be checked</h2><p id="counts"></p><ul id="notices"></ul><details><summary id="ncount"></summary><ul id="unchecked"></ul></details>
 <h2>Sources</h2><ul id="sources"></ul>
 <script type="application/json" id="report-data">{}</script>
 <script>
@@ -40,6 +41,11 @@ for (const v of d.checked_variants || []) {
   add(a, "h3", `${v.gene} ${v.name}: ${STATUS[v.status]}`);
   add(a, "p", v.explanation);
 }
+const n = d.input || {};
+document.getElementById("counts").textContent = `Of ${n.total} positions, ${n.not_read} were not read and ${n.indel_calls} were insertion/deletion codes. These are unknown, not normal.`;
+for (const w of d.notices || []) add(document.getElementById("notices"), "li", (w.count == null ? "" : `${w.count}: `) + w.message);
+document.getElementById("ncount").textContent = `${(d.not_checked || []).length} important positions not checked`;
+for (const u of d.not_checked || []) add(document.getElementById("unchecked"), "li", `${u.gene || ""} ${u.name || u.rsid || ""}: ${u.message || u.reason}`);
 for (const s of d.sources || []) add(document.getElementById("sources"), "li", `${s.name}: ${s.version || "unknown version"}${s.used ? "" : " (not used)"}`);
 </script>
 </body>

@@ -17,7 +17,9 @@ SCREENS (desktop and 390px phone width, light and dark mode)
    inheritance, ClinVar stars, how common it is, how far to trust the chip
    reading, and what to do next.
 4. Checked variants: a table of important variants, each with one status.
-5. About and limits: sources, versions, and what this test cannot tell you.
+5. What could not be checked: counts, notices, and a long list of positions
+   (possibly thousands). Link to it from the overview. Never show it as good news.
+6. About and limits: sources, versions, and what this test cannot tell you.
 
 LABELS (color plus icon plus text, never color alone)
 - possible_at_risk: "Possible at risk"
@@ -65,6 +67,10 @@ DATA (the app reads one JSON object in this shape; any field may be null)
     "reliability_reason": "Common enough for chips to read well.",
     "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/9/"
   } ],
+  "notices": [ { "code": "di_calls_not_checked", "count": 900,
+    "message": "Insertion/deletion results could not be checked." } ],
+  "not_checked": [ { "rsid": "rs80357906", "gene": "BRCA1", "name": "5382insC",
+    "reason": "di_call", "message": "Not checked. This is not a normal result." } ],
   "checked_variants": [ {
     "rsid": "rs113993960", "gene": "CFTR", "name": "F508del",
     "status": "cant_interpret", "genotype": "DI",

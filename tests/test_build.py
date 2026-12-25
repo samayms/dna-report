@@ -1,0 +1,69 @@
+"""Rules in report.build, using small made-up allelix reports."""
+
+import copy
+import types
+
+import pytest
+
+from dna_report import ancestry, cli, report
+
+ROW = {
+    "source": "clinvar", "rsid": "rs9", "significance": "clinvar_pathogenic", "category": "clinical",
+    "magnitude": 9.0, "description": "", "genotype_match": "AG", "condition": "disease one", "gene": "G",
+    "review_status": "criteria provided, single submitter", "alt": "G", "allele_frequency": None, "trait": "",
+    "clinvar_aggregate": "Pathogenic", "aggregate_review_status": "reviewed by expert panel",
+    "clinvar_allele_af": None, "chromosome": "1", "position": 5, "ref": "A", "zygosity": "heterozygous",
+}
+BASE = {
+    "schema_version": "19", "input": {"total_variants": 1, "build": "GRCh37"},
+    "sources": [{"name": "clinvar", "display_name": "ClinVar", "state": "used", "version": "v"}],
+    "annotations": [], "report_warnings": [], "high_value_unchecked": [], "high_value_no_calls": [],
+    "clinvar": {"pathogenic_rows_scored_down": 0, "unrecognised_rows_hidden": 0,
+                "common_allele_rows_scored_down": 0, "scored_down_variants": []},
+}
+CLINGEN = {"G": [("disease one", "AR")]}
+
+
+def build(rows=(), **changes):
+    data = {**copy.deepcopy(BASE), "annotations": [{**ROW, **r} for r in rows], **changes}
+    return report.build(data, ancestry.Scan(total=1), [], CLINGEN, "d", frozenset())
+
+
+def test_clinvar_must_have_been_used():
+    skipped = [{"name": "clinvar", "display_name": "ClinVar", "state": "skipped", "version": None}]
+    with pytest.raises(report.BadAllelixReport):
+        build(sources=skipped)
+
+
+def test_things_allelix_could_not_check_are_kept():
+    out = build(
+        report_warnings=[{"code": "di_calls_not_checked", "message": "Some calls", "count": 3}],
+        high_value_unchecked=[{"rsid": "rs8", "gene": "Q", "name": "x", "reason": "di_call", "call": "DI",
+                               "message": "not checked", "chromosome": "1", "position": 1}],
+        high_value_no_calls=[{"rsid": "rs7", "gene": "R", "note": "n", "reason": "no_call"}],
+        clinvar={**BASE["clinvar"], "pathogenic_rows_scored_down": 2})
+    assert {n["rsid"] for n in out["not_checked"]} == {"rs8", "rs7"}
+    assert out["notices"][0]["count"] == 3
+    assert any(n["code"] == "clinvar_scored_down" and n["count"] == 2 for n in out["notices"])
+
+
+def test_submission_wording_is_used_when_clinvar_has_no_overall_one():
+    assert build([{"clinvar_aggregate": ""}])["findings"][0]["label"] == "possible_carrier"
+
+
+def test_conflicting_entries_are_unclear():
+    f = build([{"clinvar_aggregate": "Conflicting classifications of pathogenicity"}])["findings"][0]
+    assert f["label"] == "unclear"
+
+
+def test_two_variants_in_one_recessive_gene_are_unclear():
+    out = build([{}, {"rsid": "rs10", "position": 6}])
+    assert [f["label"] for f in out["findings"]] == ["unclear", "unclear"]
+
+
+def test_allelix_errors_do_not_reach_the_screen(monkeypatch, tmp_path):
+    failed = types.SimpleNamespace(returncode=1, stdout="", stderr="rs1 6 5 G A")
+    monkeypatch.setattr(cli.subprocess, "run", lambda *a, **k: failed)
+    with pytest.raises(cli.Stop) as e:
+        cli.run_allelix(tmp_path / "x", tmp_path / "y")
+    assert "rs1" not in str(e.value)

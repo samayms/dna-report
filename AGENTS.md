@@ -68,6 +68,10 @@ important variant. It is not a medical device.
 - One copy is "possible carrier" only when the condition is recessive. If a gene
   has both types and the condition does not settle it, use `unclear`, or
   `possible_at_risk` for a gene on the ACMG list.
+- One copy of an X-linked variant is `unclear`, or `possible_at_risk` for a gene
+  on the ACMG list. ClinGen's `XL` code does not say if one copy is enough.
+- Never drop allelix's warnings or its "not checked" lists. If ClinVar was not
+  used, stop. A short report must not look like a clean one.
 - Two different variants in one recessive gene are `unclear`, not "carrier". A
   chip cannot tell whether they are on the same copy.
 - Frequency below 1%, or unknown, is never "higher" reliability. Chips are often
