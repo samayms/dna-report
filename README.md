@@ -7,7 +7,7 @@ important positions. It is not a medical test.
 
 ## Setup
 
-Needs Python 3.12 and about 9 GB of disk space. Only `update` uses the internet, and it never reads a DNA file.
+Needs Python 3.12 and about 11 GB of disk space. Only `update` uses the internet, and it never reads a DNA file.
 
 ```bash
 python3.12 -m venv .venv
@@ -39,6 +39,17 @@ Put your file (a `.txt`, or a `.zip` holding one) in `private/`, then run:
 
 The report lands in a new folder in `reports/`. Network access is blocked
 during this (macOS `sandbox-exec`); if that fails, the tool stops.
+
+A full-size file takes a few minutes.
+
+## What is in the report
+
+- **Health and medicines**: known variants in your file. Weak evidence is kept apart.
+- **Traits**: eight traits, with "X in 100 with your result, Y in 100 overall" where a study published it.
+- **DNA story**: your mother's line on the PhyloTree, and long stretches where both copies match.
+- **Studies**: a searchable list of published links. These are weak, and say little about one person.
+
+It leaves out ethnicity and relatives, which Ancestry covers.
 
 ## What the labels mean
 
@@ -75,4 +86,6 @@ This repository holds code only. DNA files, reports and downloaded databases are
 ignored by Git. Never commit or attach them to an issue.
 
 Analysis is done by [allelix](https://github.com/allelix/allelix) (AGPL-3.0), which is
-installed separately.
+installed separately. The maternal tree is PhyloTree Build 17, in the format made for
+[Haplogrep](https://github.com/genepi/phylotree-rcrs-17). Community notes come from
+[SNPedia](https://www.snpedia.com/) (CC BY-NC-SA 3.0 US). None of their data is in this repository.
