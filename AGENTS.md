@@ -41,6 +41,8 @@ important variant. It is not a medical device.
 - `dna_report/ancestry.py`: small reader for the checked variants only
 - `dna_report/labels.py`: carrier, at-risk, stars and reliability rules
 - `dna_report/report.py`: joins everything into the JSON the UI reads
+- `dna_report/traits.py`, `lineage.py`, `homozygosity.py`, `studies.py`: one report
+  section each. They take `Scan.rows` and return plain JSON data
 - `dna_report/checked_variants.json`: important variants and their alleles
 - `dna_report/fake.py`: fake AncestryDNA file
 - `ui/index.html`: UI template. `dna_report/report.py` defines the JSON it reads
@@ -78,7 +80,14 @@ important variant. It is not a medical device.
   wrong about rare variants (Weedon et al., BMJ 2021).
 - Matching the "alternate" allele is not enough. For Factor V Leiden, the GRCh37
   reference letter is the risk allele.
-- Do not guess the owner's sex, relatives or ancestry from the data.
+- Do not estimate ethnicity. Ancestry does it better. Never state the owner's sex.
+- The maternal line and long identical stretches are allowed, in their own sections
+  only. They never change a health result. Long stretches can come from related
+  parents or from a small community, so never name a relationship as fact.
+- A trait shows "X in 100 with your result, Y in 100 overall", the group studied and
+  the size of the effect. With no published counts, give no percentage.
+- A study's listed letter may raise or lower the odds, and may be on the other
+  strand. If the match is not certain, say so and claim no direction.
 - Take medical facts from ClinVar, ClinGen, CPIC or a cited paper, never memory.
 
 ## Allelix

@@ -60,3 +60,10 @@ def test_other_companies_files_are_refused(tmp_path):
     p.write_text("# 23andMe\nrs1\t1\t1\tAA\n")
     with pytest.raises(ancestry.BadFile):
         ancestry.scan(p, set())
+
+
+def test_every_row_is_kept_with_plain_chromosome_names(tmp_path):
+    rows = [("rs1", "1", 5, "A", "G"), ("rs2", "26", 263, "G", "G"), ("rs3", "24", 9, "0", "0")]
+    s = ancestry.scan(fake.write(tmp_path / "f.txt", rows), set())
+    assert s.rows == [("rs1", "1", 5, "A", "G"), ("rs2", "MT", 263, "G", "G"), ("rs3", "Y", 9, "0", "0")]
+    assert "rs1" not in repr(s)

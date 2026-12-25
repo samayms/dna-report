@@ -1,4 +1,4 @@
-"""Read an AncestryDNA file, keeping only the checked variants and simple counts.
+"""Read an AncestryDNA file. Results stay in memory and are never written from here.
 
 Error messages here never include genotypes.
 """
@@ -31,6 +31,9 @@ class Scan:
     not_read: int = 0
     indel_calls: int = 0
     calls: dict[str, set[tuple[str, int, str, str]]] = field(default_factory=dict)
+    # Every row as (rsid, chromosome, position, allele1, allele2), in file order.
+    # Chromosomes are "1" to "22", "X", "Y" and "MT". "0" means not read.
+    rows: list[tuple[str, str, int, str, str]] = field(default_factory=list, repr=False)
 
 
 def load_checked() -> list[dict]:
@@ -79,8 +82,9 @@ def scan(path: Path, wanted: set[str]) -> Scan:
             out.total += 1
             out.not_read += "0" in (a1, a2)
             out.indel_calls += bool({a1, a2} & {"I", "D"})
+            call = (CHROMOSOMES.get(chrom, chrom), int(pos), a1, a2)
+            out.rows.append((rsid, *call))
             if rsid in wanted:
-                call = (CHROMOSOMES.get(chrom, chrom), int(pos), a1, a2)
                 out.calls.setdefault(rsid, set()).add(call)
     if not out.total:
         raise BadFile("The file has no DNA results in it.")
