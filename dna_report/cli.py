@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -19,6 +20,14 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "allelix"
 CLINGEN = ROOT / "data" / "clingen.csv"
 CLINGEN_URL = "https://search.clinicalgenome.org/kb/gene-validity/download"
+PHYLOTREE = ROOT / "data" / "phylotree"
+PHYLOTREE_URL = "https://raw.githubusercontent.com/genepi/phylotree-rcrs-17/4fc8e791790bc9a19ee3f68f7c1444a17822d23f/src/"
+PHYLOTREE_FILES = {  # name -> SHA-256. The version is fixed, so any other content is refused.
+    "tree.xml": "5490d3756503654001d07ed3a733bcfa8ee9ee225c50cd07c8c4260d239d85b1",
+    "weights.txt": "d0962699365c7fe6f0b41f7c1793513fa950597c971c859beeb7dc0e3f8ab92a",
+    "rcrs.fasta": "d166066fe1de9ea37680965c96bfbf07858527269d85c3ca62c78926b2456844",
+    "tree.yaml": "169273ff3e6a5a41e50d21704be54f29a2d5b2b1a60235dcd220f261af7e2e07",
+}
 MAC_CERTS = "/etc/ssl/cert.pem"
 NEEDED = ["clinvar.GRCh37.sqlite", "gnomad.sqlite", "rsid_identity.sqlite", "pharmgkb.sqlite", "gwas.sqlite"]
 SANDBOX = ["/usr/bin/sandbox-exec", "-p", "(version 1)(allow default)(deny network*)"]
@@ -98,6 +107,26 @@ def make_report(dna: Path, folder: Path) -> Path:
     return folder / "report.html"
 
 
+def download(url: str, path: Path) -> None:
+    # curl checks certificates against the macOS trust store. /etc/ssl/cert.pem lacks ClinGen's root.
+    subprocess.run(["/usr/bin/curl", "--fail", "--silent", "--show-error", "--location", "--proto", "=https",
+                    "--max-time", "120", "--output", str(path), url], check=True)
+
+
+def update_phylotree() -> None:
+    PHYLOTREE.mkdir(parents=True, exist_ok=True)
+    for name, digest in PHYLOTREE_FILES.items():
+        path = PHYLOTREE / name
+        if path.exists() and hashlib.sha256(path.read_bytes()).hexdigest() == digest:
+            continue
+        new = path.with_suffix(".new")
+        download(PHYLOTREE_URL + name, new)
+        if hashlib.sha256(new.read_bytes()).hexdigest() != digest:
+            new.unlink()
+            raise Stop(f"The maternal tree file {name} was not the expected version, so it was refused.")
+        shutil.move(new, path)
+
+
 def update() -> None:
     env = dict(os.environ)
     if Path(MAC_CERTS).exists():
@@ -105,13 +134,12 @@ def update() -> None:
     DATA.mkdir(parents=True, exist_ok=True)
     code = subprocess.run([*allelix_command(), "db", "update", "--data-dir", str(DATA),
                            "--build", "grch37", "--no-alphamissense"], env=env).returncode
-    # curl checks certificates against the macOS trust store. /etc/ssl/cert.pem lacks ClinGen's root.
     new = CLINGEN.with_suffix(".new")
-    subprocess.run(["/usr/bin/curl", "--fail", "--silent", "--show-error", "--location", "--proto", "=https",
-                    "--max-time", "120", "--output", str(new), CLINGEN_URL], check=True)
+    download(CLINGEN_URL, new)
     if "CFTR" not in labels.load_clingen(new):
         raise Stop("The ClinGen download looks incomplete. The old copy was kept.")
     shutil.move(new, CLINGEN)
+    update_phylotree()
     if code:
         raise Stop("Some allelix databases did not update. See the messages above.")
 
