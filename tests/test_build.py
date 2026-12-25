@@ -93,3 +93,41 @@ def test_unread_important_position_says_unknown():
     out = build(high_value_no_calls=[{"rsid": "rs7", "gene": "R", "note": "n", "reason": ""}])
     assert out["not_checked"][0]["reason"] == "no_call"
     assert "unknown" in out["not_checked"][0]["message"].lower()
+
+
+DRUG = {"source": "pharmgkb", "clinvar_aggregate": "", "condition": "", "description": "ClinPGx: drugone \u2014 text"}
+
+
+def test_unsupported_drug_links_are_counted_and_never_shown_as_findings():
+    out = build([{**DRUG, "significance": "pharmgkb_loe_4"}])
+    assert out["findings"] == []
+    assert [n["count"] for n in out["notices"] if n["code"] == "drug_links_unsupported"] == [1]
+
+
+@pytest.mark.parametrize("row,weak", [
+    ({**DRUG, "significance": "pharmgkb_loe_1a"}, False),
+    ({**DRUG, "significance": "pharmgkb_loe_2b"}, False),
+    ({**DRUG, "significance": "pharmgkb_loe_3"}, True),
+    ({"source": "gwas", "clinvar_aggregate": "", "trait": "height"}, True),
+    ({"clinvar_aggregate": "Uncertain significance"}, True),
+    ({"clinvar_aggregate": "risk factor", "aggregate_review_status": "no assertion criteria provided"}, True),
+    ({"clinvar_aggregate": "Conflicting classifications of pathogenicity"}, False),
+    ({}, False),
+    ({"aggregate_review_status": "no assertion criteria provided"}, False),
+])
+def test_weak_evidence_is_marked(row, weak):
+    [f] = build([row])["findings"]
+    assert f["weak"] is weak
+
+
+def test_low_penetrance_is_explained():
+    [f] = build([{"clinvar_aggregate": "Pathogenic/Pathogenic, low penetrance"}])["findings"]
+    assert f["label"] == "possible_carrier" and "low penetrance" in f["label_reason"]
+    [f] = build([{}])["findings"]
+    assert "low penetrance" not in f["label_reason"]
+
+
+def test_strong_results_come_before_weak_ones_with_the_same_label():
+    rows = [{**DRUG, "significance": "pharmgkb_loe_3", "gene": "A"},
+            {**DRUG, "significance": "pharmgkb_loe_1a", "gene": "Z", "rsid": "rs10", "position": 6}]
+    assert [f["gene"] for f in build(rows)["findings"]] == ["Z", "A"]

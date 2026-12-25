@@ -65,6 +65,7 @@ important variant. It is not a medical device.
 - Never interpret Ancestry `I` or `D` calls. No published key says what they mean
   at each probe. They are always `cant_interpret`.
 - "Normal" means only that this one position shows the usual letters.
+- Weak evidence is marked `weak`, never dropped silently or mixed with strong results.
 - Say "possible". Never say the owner has a disease, is clear or has no risk.
 - Stars measure how well a ClinVar entry was reviewed, not how dangerous it is.
 - One copy is "possible carrier" only when the condition is recessive. If a gene

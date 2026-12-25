@@ -43,8 +43,12 @@ def _drug(description: str) -> str:
     return description.removeprefix("ClinPGx: ").split(" \u2014 ")[0]
 
 
+def _level(a: dict) -> str:
+    return a["significance"].removeprefix("pharmgkb_loe_").upper()
+
+
 def _finding(a: dict, label: str, reason: str, significance: str, copies: int | None,
-             codes: list[str], frequency: float | None, status: str | None) -> dict:
+             codes: list[str], frequency: float | None, status: str | None, weak: bool) -> dict:
     trust, why = labels.reliability(frequency)
     rsid = a["rsid"] or None
     page = "clinvar/?term=" if a["source"] == "clinvar" else "snp/"
@@ -54,7 +58,7 @@ def _finding(a: dict, label: str, reason: str, significance: str, copies: int | 
         "chromosome": a["chromosome"], "position": a["position"],
         "condition": a["condition"] or None, "details": a.get("details", []),
         "genotype": a["genotype_match"] or None, "copies": copies, "inheritance": codes,
-        "label": label, "label_reason": reason,
+        "label": label, "label_reason": reason, "weak": weak,
         "source": {"clinvar": "ClinVar", "pharmgkb": "ClinPGx", "gwas": "GWAS Catalog"}.get(a["source"], a["source"]),
         "significance": significance or None,
         "stars": labels.stars(status) if a["source"] == "clinvar" else None,
@@ -124,16 +128,25 @@ def build(allelix: dict, scan: ancestry.Scan, checked: list[dict],
             label, reason = "drug_response", "ClinVar links this variant to how a medicine works."
         else:
             label, reason = "unclear", "ClinVar does not clearly call this variant harmful."
-        findings.append(_finding(a, label, reason, sig, _copies(a), codes, frequency, status))
+        if harmful(site, rows) and "low penetrance" in sig.lower():
+            reason += " Some or all entries call it low penetrance: most people with it never get the condition."
+        # Uncertain or unreviewed, and never called harmful. Conflicting entries stay with the main results.
+        weak = label == "unclear" and not harmful(site, rows) and (
+            labels.is_uncertain(sig) or not labels.stars(status))
+        findings.append(_finding(a, label, reason, sig, _copies(a), codes, frequency, status, weak))
     groups: dict[tuple, list[dict]] = {}
+    # Level 4 means the evidence does not support the link: https://www.clinpgx.org/page/clinAnnLevels
+    unsupported = [a for a in other if a["source"] == "pharmgkb" and _level(a) == "4"]
     for a in other:
+        if a in unsupported:
+            continue
         groups.setdefault((a["source"], *_site(a)), []).append(a)
     for rows in groups.values():
         a, drug = dict(rows[0]), rows[0]["source"] == "pharmgkb"
         if drug:
             a["condition"] = _join(_drug(r["description"]) for r in rows)
             a["details"] = list(dict.fromkeys(r["description"].removeprefix("ClinPGx: ") for r in rows))
-            level = min(r["significance"].removeprefix("pharmgkb_loe_") for r in rows).upper()
+            level = min(_level(r) for r in rows)
             a["significance"] = f"Best evidence level: {level}"
         else:
             a["condition"] = _join(r["trait"] or r["condition"] for r in rows)
@@ -142,8 +155,8 @@ def build(allelix: dict, scan: ancestry.Scan, checked: list[dict],
             a, "drug_response" if drug else "trait",
             "May affect how a medicine works. Do not change a medicine because of this." if drug
             else "Found in large group studies. It says little about one person.",
-            a["significance"], _copies(a), [], a["allele_frequency"], None))
-    findings.sort(key=lambda f: (ORDER.index(f["label"]), -(f["stars"] or 0), f["gene"] or "", f["id"]))
+            a["significance"], _copies(a), [], a["allele_frequency"], None, not drug or level[:1] not in "12"))
+    findings.sort(key=lambda f: (ORDER.index(f["label"]), f["weak"], -(f["stars"] or 0), f["gene"] or "", f["id"]))
 
     sources = [{"name": s["display_name"], "version": s["version"], "used": s["state"] == "used"}
                for s in allelix["sources"]]
@@ -158,6 +171,8 @@ def build(allelix: dict, scan: ancestry.Scan, checked: list[dict],
          "ClinVar entries calling a variant harmful were ranked lower because other evidence disagrees. Some may not be listed."),
         ("clinvar_unrecognised", hidden["unrecognised_rows_hidden"],
          "ClinVar entries used wording this tool does not know, so they are not listed."),
+        ("drug_links_unsupported", len(unsupported),
+         "Drug entries were left out because ClinPGx says the evidence does not support them."),
     ):
         if count:
             notices.append({"code": code, "message": text, "count": count})

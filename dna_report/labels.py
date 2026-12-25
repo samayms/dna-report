@@ -64,6 +64,10 @@ def is_pathogenic(significance: str) -> bool:
     return first in {"pathogenic", "likely pathogenic"}
 
 
+def is_uncertain(significance: str) -> bool:
+    return significance.replace("_", " ").strip().lower().startswith("uncertain")
+
+
 def disease_label(zygosity: str, chromosome: str, inheritance: list[str], *,
                   in_acmg: bool, other_variant_in_gene: bool) -> tuple[str, str]:
     """Label and plain reason for a variant ClinVar calls (likely) pathogenic."""
