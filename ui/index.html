@@ -18,7 +18,6 @@
   --line: #d3dce1;
   --control: #6f828f;
   --accent: #1d5b7d;
-  --on-accent: #ffffff;
   --risk: #8a3d00;       --risk-bg: #fdeedd;
   --carrier: #1b4f8f;    --carrier-bg: #e3eefb;
   --unclear: #44515b;    --unclear-bg: #e7ecef;
@@ -176,7 +175,6 @@ body { margin: 0; background: var(--bg); }
 .btns { display: flex; flex-wrap: wrap; gap: 10px; }
 .sk { background: var(--line); border-radius: 6px; }
 .sk-a { height: 34px; width: 46%; } .sk-b { height: 18px; width: 70%; } .sk-c { height: 128px; margin-top: 20px; border-radius: 12px; } .sk-d { height: 300px; border-radius: 12px; }
-.print-only { display: none; }
 
 @media (max-width: 960px) {
   .cols { grid-template-columns: minmax(0, 1fr); }
@@ -225,7 +223,6 @@ body { margin: 0; background: var(--bg); }
   @page { margin: 16mm 14mm; }
   .app, body { background: #fff; font-size: 11pt; }
   .nav, .tools, .filters, .gap-filters, .pager, .skip, .no-print { display: none !important; }
-  .print-only { display: block; }
   .main { padding: 16px 0 0; max-width: none; }
   .cols { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .row, .part, .t-stack tr, .count, .warn, .panel.pad { break-inside: avoid; }

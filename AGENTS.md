@@ -43,7 +43,7 @@ important variant. It is not a medical device.
 - `dna_report/report.py`: joins everything into the JSON the UI reads
 - `dna_report/checked_variants.json`: important variants and their alleles
 - `dna_report/fake.py`: fake AncestryDNA file
-- `ui/index.html`: UI template. `docs/ui-prompt.md`: its brief and JSON shape
+- `ui/index.html`: UI template. `dna_report/report.py` defines the JSON it reads
 - `data/`: downloaded public databases. Not in git.
 
 ## Network and privacy
