@@ -104,7 +104,7 @@ def make_report(dna: Path, folder: Path) -> Path:
     data |= {
         "traits": traits.analyze(scan.calls),
         "maternal_line": lineage.analyze(scan.rows, PHYLOTREE),
-        "identical_stretches": homozygosity.analyze(scan.rows),
+        "identical_stretches": homozygosity.analyze(scan.rows, homozygosity.rare_markers(scan.rows, DATA)),
         "studies": studies.analyze(scan.rows, DATA),
     }
     page = report.render((ROOT / "ui" / "index.html").read_text("utf-8"), data)

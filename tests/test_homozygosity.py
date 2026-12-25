@@ -7,7 +7,7 @@ import time
 
 import pytest
 
-from dna_report import fake
+from dna_report import fake, homozygosity
 from dna_report.homozygosity import analyze
 
 # GRCh37 autosome lengths in Mb, rounded, and a made-up 3 Mb hole in each.
@@ -114,3 +114,30 @@ def test_short_runs_are_left_out_of_the_comparison_figure(base):
     result = analyze(plant(base, ("9", 80_000_000, 81_250_000), ("10", 60_000_000, 66_000_000)))
     assert result["count"] == 2
     assert 0 < result["percent_from_1_5_mb"] < result["percent_of_autosomes"]
+
+
+def test_packed_rare_markers_do_not_look_like_a_run(base):
+    # A gene full of rare disease markers, where nearly everyone has two matching letters.
+    rare = [(f"rare{i}", "11", 100_000_000 + i * 150, "C", "C") for i in range(10_000)]
+    assert analyze(base + rare)["count"] == 1
+    assert analyze(base + rare, {r[0] for r in rare})["count"] == 0
+
+
+def test_minimum_counts_all_markers_but_enough_must_be_useful(base):
+    ids = [r[0] for r in base]
+    third = analyze(plant(base, ("2", 50_000_000, 68_000_000)), {x for i, x in enumerate(ids) if i % 3})
+    assert_runs(third, ("2", 50_000_000, 68_000_000))
+    assert third["markers_used"] < homozygosity.MIN_MARKERS
+    tenth = analyze(base, {x for i, x in enumerate(ids) if i % 10})
+    assert tenth["status"] == "unknown" and "common letters" in tenth["reason"]
+    assert tenth["count"] is None
+
+
+@pytest.mark.databases
+def test_known_rare_markers_are_recognised():
+    from dna_report import cli
+    if any(not (cli.DATA / n).exists() for n in cli.NEEDED):
+        pytest.skip("Databases are missing.")
+    rows = [("rs334", "11", 5248232, "T", "T"), ("rs34637584", "12", 40734202, "G", "G"),
+            ("rs1801133", "1", 11856378, "G", "A"), ("rs4988235", "2", 136608646, "A", "G")]
+    assert homozygosity.rare_markers(rows, cli.DATA) == {"rs334", "rs34637584"}

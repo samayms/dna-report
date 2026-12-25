@@ -6,8 +6,11 @@ next to each one; "our choice" marks the ones no source gave.
 
 from __future__ import annotations
 
+import sqlite3
 from bisect import bisect_right
+from contextlib import closing
 from itertools import accumulate
+from pathlib import Path
 
 CEBALLOS = "https://link.springer.com/article/10.1186/s12864-018-4489-0"
 PLINK = "https://www.cog-genomics.org/plink/1.9/ibd"
@@ -25,7 +28,14 @@ MAX_GAP_KB = 1000         # --homozyg-gap: splits at centromeres and other holes
 # Ceballos 2018 counts runs longer than 1 Mb (PLINK's --homozyg-kb default is 1000).
 MIN_KB = 1000
 # Ceballos 2018, Table 2: arrays of at least 300K SNPs detect medium and long runs.
+# That counts every marker on the array, so it is checked before rare ones are skipped.
 MIN_MARKERS = 300_000
+# Our choice: a marker is useful only if its rarer letter is at least this common. Nearly everyone
+# has two matching letters at a rare one, and chips pack rare disease markers close together, so
+# they would look like identical stretches.
+MIN_MINOR_FREQUENCY = 0.05
+# Our choice: this many must be left after rare ones are skipped, about one every 28,000 letters.
+MIN_USEFUL_MARKERS = 100_000
 # Our choice: markers must cover this much of the autosomes, on all 22 of them.
 MIN_COVERED_MB = 2300
 # Classes follow Ceballos 2018, Table 2 (medium 1-8 Mb, long over 8 Mb). The split
@@ -70,20 +80,56 @@ SETTINGS = {
     "window_snps": WINDOW_SNPS, "window_max_het": WINDOW_HET, "window_max_missing": WINDOW_MISSING,
     "window_threshold": WINDOW_THRESHOLD, "min_snps": MIN_SNPS, "max_kb_per_snp": MAX_KB_PER_SNP,
     "max_gap_kb": MAX_GAP_KB, "min_length_kb": MIN_KB, "min_markers": MIN_MARKERS,
-    "min_covered_mb": MIN_COVERED_MB,
+    "min_covered_mb": MIN_COVERED_MB, "min_minor_frequency": MIN_MINOR_FREQUENCY,
 }
 
 # One code per position.
 HOM, HET, MISSING = 0, 1, 2
 
 
-def _positions(rows) -> dict[str, dict[int, int]]:
+def rare_markers(rows, data: Path) -> set[str]:
+    """rsids on the file known to be rare: by gnomAD frequency, or in ClinVar with no known frequency."""
+    paths = {n: data / f"{n}.sqlite" for n in ("gnomad", "gwas_genome_af", "rsid_identity", "clinvar.GRCh37")}
+    if not all(p.is_file() for p in paths.values()):
+        return set()
+    wanted = sorted({r[0] for r in rows if r[1] in AUTOSOMES and r[0].startswith("rs")})
+    known: set[str] = set()
+    common: set[str] = set()
+
+    def note(rsid: str, frequency: float | None) -> None:
+        if frequency is not None:
+            known.add(rsid)
+            if MIN_MINOR_FREQUENCY <= frequency <= 1 - MIN_MINOR_FREQUENCY:
+                common.add(rsid)
+
+    def ask(db, query: str):
+        for start in range(0, len(wanted), 900):
+            chunk = wanted[start:start + 900]
+            yield from db.execute(query.format(",".join("?" * len(chunk))), chunk)
+
+    def connect(name: str):
+        return closing(sqlite3.connect(f"{paths[name].resolve().as_uri()}?mode=ro", uri=True))
+
+    with connect("gnomad") as db:
+        for rsid, frequency in ask(db, "SELECT rsid, af FROM gnomad_frequencies WHERE rsid IN ({})"):
+            note(rsid, frequency)
+    with connect("rsid_identity") as db, connect("gwas_genome_af") as genome:
+        for rsid, *site in ask(db, "SELECT rsid, chrom, pos38, ref38, alt38 FROM rsid_identity WHERE rsid IN ({})"):
+            found = genome.execute("SELECT af FROM gwas_genome_af WHERE chrom = ? AND pos = ? AND ref = ? AND alt = ?",
+                                   site).fetchone()
+            note(rsid, found[0] if found else None)
+    with connect("clinvar.GRCh37") as db:
+        known.update(r for r, in ask(db, "SELECT DISTINCT rsid FROM clinvar_variants WHERE rsid IN ({})"))
+    return known - common
+
+
+def _positions(rows, skip) -> dict[str, dict[int, int]]:
     """Autosomal calls by chromosome and position. I/D rows are ignored."""
     out: dict[str, dict[int, int]] = {c: {} for c in AUTOSOMES}
     seen: dict[tuple[str, int], tuple[str, str]] = {}
-    for _, chrom, pos, a1, a2 in rows:
+    for rsid, chrom, pos, a1, a2 in rows:
         calls = out.get(chrom)
-        if calls is None or a1 in ("I", "D") or a2 in ("I", "D"):
+        if calls is None or rsid in skip or a1 in ("I", "D") or a2 in ("I", "D"):
             continue
         if a1 == "0" or a2 == "0":
             calls.setdefault(pos, MISSING)
@@ -136,13 +182,15 @@ def _segments(positions: list[int], codes: list[int]):
             yield start, end, b - a
 
 
-def analyze(rows) -> dict:
-    """Find runs of homozygosity on chromosomes 1-22. Rows are Scan.rows."""
+def analyze(rows, skip=frozenset()) -> dict:
+    """Find runs of homozygosity on chromosomes 1-22. Rows are Scan.rows; skip is rare_markers()."""
     markers = 0
     covered = 0
+    all_read = len({(chrom, pos) for _, chrom, pos, a1, a2 in rows
+                    if chrom in AUTOSOMES and a1 in "ACGT" and a2 in "ACGT"})
     chromosomes = 0
     segments = []
-    for chrom, calls in _positions(rows).items():
+    for chrom, calls in _positions(rows, skip).items():
         positions = sorted(calls)
         codes = [calls[p] for p in positions]
         # Unread positions do not count toward markers or coverage.
@@ -162,13 +210,17 @@ def analyze(rows) -> dict:
             begin = cut + 1
 
     reason = ""
-    if markers < MIN_MARKERS:
-        reason = (f"Only {markers:,} positions on chromosomes 1 to 22 were read. At least "
+    if all_read < MIN_MARKERS:
+        reason = (f"Only {all_read:,} positions on chromosomes 1 to 22 were read. At least "
                   f"{MIN_MARKERS:,} are needed, so long stretches could not be looked for.")
+    elif markers < MIN_USEFUL_MARKERS:
+        reason = (f"Only {markers:,} positions with common letters were read on chromosomes 1 to 22. "
+                  f"At least {MIN_USEFUL_MARKERS:,} are needed, so long stretches could not be looked for.")
     elif chromosomes < len(AUTOSOMES) or covered < MIN_COVERED_MB * 1e6:
         reason = ("The read positions are too unevenly spread across chromosomes 1 to 22, "
                   "so long stretches could not be looked for.")
     out = {"status": "unknown" if reason else "ready", "reason": reason, "markers_used": markers,
+           "rare_markers_skipped": len(skip),
            "settings": dict(SETTINGS), "count": None, "total_mb": None, "longest_mb": None,
            "percent_of_autosomes": None, "percent_from_1_5_mb": None, "by_length": [], "segments": [], "meaning": MEANING,
            "context": [dict(c) for c in CONTEXT], "sources": [dict(s) for s in SOURCES]}
